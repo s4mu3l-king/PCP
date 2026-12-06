@@ -41,7 +41,7 @@
     -webkit-user-select:text;
     caret-color:var(--fg);
   }
-  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 16px 60px}
   h1,h2,h3{margin:0;font-weight:600;color:var(--primary-dark)}
   h1{font-size:20px}
   h2{font-size:15px}
@@ -58,6 +58,29 @@
   .between{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .modules-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    padding:10px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:var(--input);
+  }
+  .mod-check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 10px;
+    border-radius:7px;
+    background:#ffffff;
+    border:1px solid #dfe7e3;
+    font-size:12.5px;
+    font-weight:500;
+    cursor:pointer;
+    margin:0;
+  }
+  .mod-check input{width:auto;margin:0;cursor:pointer}
   label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
   input,select,textarea{
     width:100%;
@@ -140,7 +163,7 @@
     border-color:var(--secondary-border);
     color:var(--primary);
   }
-  .perm-tag{
+  .perm-tag,.mod-tag{
     display:inline-block;
     font-size:11px;
     padding:2px 7px;
@@ -149,6 +172,11 @@
     background:#eef3f1;
     color:var(--primary-dark);
     border:1px solid #d4e2dc;
+  }
+  .mod-tag{
+    background:#eaf4ee;
+    border-color:#c5ddcf;
+    font-weight:500;
   }
   .pwd-box{
     display:inline-flex;
@@ -192,15 +220,6 @@
     border-color:var(--border);
     background:var(--card);
   }
-  .metric{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-top:3px solid var(--primary);
-    border-radius:10px;
-    padding:12px 14px;
-  }
-  .metric b{display:block;font-size:22px;font-weight:700;color:var(--primary-dark)}
-  .metric span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .toast{
     border-radius:8px;
     padding:10px 12px;
@@ -226,8 +245,11 @@
     font-size:13px;
     flex-shrink:0;
   }
+  @media(max-width:860px){
+    .modules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
   @media(max-width:720px){
-    .grid2,.grid3{grid-template-columns:1fr}
+    .grid2,.grid3,.modules-grid{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -244,6 +266,19 @@
     "perfil": "master",
     "status": "ativo",
     "senha": "Luc@s1210",
+    "modules": [
+      "Planejamento PCP",
+      "Produção",
+      "Estoque",
+      "Movimentações",
+      "Tratamento TSI",
+      "Qualidade",
+      "Expedição",
+      "Transferências",
+      "Inventário",
+      "Relatórios",
+      "Cadastros"
+    ],
     "perms": [
       "users.manage",
       "records.edit",
@@ -265,6 +300,28 @@
 
   const KEY_U = 'pcp_db_users_direct_v1';
   const KEY_L = 'pcp_db_logs_direct_v1';
+
+  const HOME_MODULES = [
+    'Planejamento PCP',
+    'Produção',
+    'Estoque',
+    'Movimentações',
+    'Tratamento TSI',
+    'Qualidade',
+    'Expedição',
+    'Transferências',
+    'Inventário',
+    'Relatórios',
+    'Cadastros'
+  ];
+
+  const DEF_MODULES = {
+    master: [...HOME_MODULES],
+    admin: [...HOME_MODULES],
+    gestor: ['Planejamento PCP', 'Produção', 'Estoque', 'Qualidade', 'Expedição', 'Relatórios'],
+    operador: ['Produção', 'Estoque', 'Movimentações', 'Tratamento TSI', 'Expedição', 'Inventário'],
+    visualizador: ['Relatórios']
+  };
 
   const PERMS = [
     {id:'users.manage', t:'Gerenciar usuários', d:'Criar, editar, bloquear e excluir contas na base'},
@@ -308,6 +365,14 @@
   const now = () => new Date().toISOString();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dt = s => s ? new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
+
+  function getUserModules(u){
+    if (u.perfil === 'master') return [...HOME_MODULES];
+    if (Array.isArray(u.modules)) {
+      return u.modules.filter(m => HOME_MODULES.includes(m));
+    }
+    return [...(DEF_MODULES[u.perfil] || [])];
+  }
 
   function getEmbeddedUsers(){
     try {
@@ -377,7 +442,7 @@
     a.remove();
     URL.revokeObjectURL(url);
     log('Operador', 'Arquivo HTML atualizado baixado com a base embutida', currentUsers.length + ' usuário(s)');
-    flash('Arquivo "base_usuarios_pcp.html" baixado com os usuários salvos dentro do código.', 'ok');
+    flash('Arquivo "base_usuarios_pcp.html" baixado com os usuários e módulos salvos dentro do código.', 'ok');
   }
 
   function header(){
@@ -394,8 +459,8 @@
 
   function tabs(){
     const t = [
-      ['usuarios', 'Usuários, Senhas e Acessos'],
-      ['permissoes', 'Matriz de Permissões'],
+      ['usuarios', 'Usuários, Senhas e Módulos'],
+      ['permissoes', 'Matriz de Módulos e Permissões'],
       ['log', 'Histórico de Alterações'],
       ['config', 'Backup JSON / Sincronizar']
     ];
@@ -408,11 +473,40 @@
     return st.msg ? '<div class="toast ' + (st.msg.type || '') + '" style="margin:12px 0">' + esc(st.msg.txt) + '</div>' : '';
   }
 
+  function captureFormState(){
+    const base = st.form || {};
+    const perfilEl = document.getElementById('f-perfil');
+    const perfil = perfilEl ? perfilEl.value : (base.perfil || 'operador');
+    const moduleChecks = [...document.querySelectorAll('[data-mod]')];
+    const modules = moduleChecks.length
+      ? moduleChecks.filter(c => c.checked).map(c => c.dataset.mod)
+      : (perfil === 'master' ? [...HOME_MODULES] : (base.modules || DEF_MODULES[perfil] || []));
+
+    const permChecks = [...document.querySelectorAll('[data-perm]')];
+    const perms = permChecks.length
+      ? permChecks.filter(c => c.checked).map(c => c.dataset.perm)
+      : (perfil === 'master' ? PERMS.map(p => p.id) : (base.perms || DEF[perfil] || []));
+
+    return {
+      ...base,
+      nome: document.getElementById('f-nome') ? document.getElementById('f-nome').value : (base.nome || ''),
+      email: document.getElementById('f-mail') ? document.getElementById('f-mail').value : (base.email || ''),
+      setor: document.getElementById('f-setor') ? document.getElementById('f-setor').value : (base.setor || ''),
+      perfil,
+      status: document.getElementById('f-status') ? document.getElementById('f-status').value : (base.status || 'ativo'),
+      senha: document.getElementById('f-senha') ? document.getElementById('f-senha').value : (base.senha || ''),
+      modules,
+      perms
+    };
+  }
+
   function userForm(){
     const p = st.form || {};
     const perfil = p.perfil || 'operador';
+    const mods = perfil === 'master' ? [...HOME_MODULES] : (p.modules || DEF_MODULES[perfil] || []);
     const perms = p.perms || DEF[perfil] || [];
     const isMaster = perfil === 'master';
+
     return '<div class="card" style="margin:14px 0;display:grid;gap:12px;border-left:4px solid var(--primary)">'
       + '<h2>' + (st.edit ? 'Editar Usuário Cadastrado' : 'Cadastrar Novo Usuário') + '</h2>'
       + '<div class="grid2">'
@@ -432,10 +526,27 @@
       + '</select></div>'
       + '<div class="muted" style="align-self:end;padding-bottom:6px">Após cadastrar, clique em <b>Salvar no Código (.html)</b> no topo para gravar definitivamente no arquivo.</div>'
       + '</div>'
-      + '<div><label>Permissões específicas deste tipo de acesso</label>'
+
+      + '<div>'
+      + '<div class="between" style="margin-bottom:6px">'
+      + '<label style="margin:0">Acesso aos Módulos da Tela Home (' + mods.length + ' de ' + HOME_MODULES.length + ')</label>'
+      + (isMaster ? '' : '<div class="row">'
+        + '<button type="button" class="ghost sm" id="btn-mod-all">Marcar Todos</button>'
+        + '<button type="button" class="ghost sm" id="btn-mod-default">Padrão do Perfil</button>'
+        + '<button type="button" class="ghost sm" id="btn-mod-none">Limpar</button>'
+        + '</div>')
+      + '</div>'
+      + (isMaster
+        ? '<div class="modules-grid"><div class="muted" style="grid-column:1/-1;padding:4px">Perfil <b>Master</b> possui acesso liberado a todos os ' + HOME_MODULES.length + ' módulos da tela Home.</div></div>'
+        : '<div class="modules-grid">'
+          + HOME_MODULES.map(m => '<label class="mod-check"><input type="checkbox" data-mod="' + esc(m) + '" ' + (mods.includes(m) ? 'checked' : '') + '><span>' + esc(m) + '</span></label>').join('')
+          + '</div>')
+      + '</div>'
+
+      + '<div><label>Permissões do sistema</label>'
       + '<div style="border:1px solid var(--border);border-radius:8px;padding:6px 12px;background:var(--input)">'
       + (isMaster
-        ? '<div class="muted" style="padding:6px 0">Perfil <b>Master</b> possui acesso total a todos os módulos do sistema.</div>'
+        ? '<div class="muted" style="padding:6px 0">Perfil <b>Master</b> possui acesso total a todos os recursos do sistema.</div>'
         : PERMS.map(x => '<label class="perm"><input type="checkbox" data-perm="' + x.id + '" ' + (perms.includes(x.id) ? 'checked' : '') + '>'
           + '<span>' + x.t + '<small>' + x.d + '</small></span></label>').join(''))
       + '</div></div>'
@@ -443,6 +554,13 @@
       + '<button id="f-salvar">' + (st.edit ? 'Salvar Alterações' : 'Cadastrar Usuário') + '</button>'
       + '<button class="ghost" id="f-cancelar">Cancelar</button>'
       + '</div></div>';
+  }
+
+  function modulesSummary(u){
+    const mods = getUserModules(u);
+    if (!mods.length) return '<span class="muted">Nenhum módulo</span>';
+    if (mods.length === HOME_MODULES.length) return '<span class="mod-tag">Todos os Módulos (' + mods.length + ')</span>';
+    return mods.map(m => '<span class="mod-tag">' + esc(m) + '</span>').join('');
   }
 
   function permSummary(u){
@@ -456,17 +574,19 @@
 
   function usersView(){
     const q = st.q.toLowerCase();
-    const all = users().filter(u =>
-      !q ||
-      u.nome.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q) ||
-      (u.setor || '').toLowerCase().includes(q) ||
-      (PROFILES[u.perfil] || '').toLowerCase().includes(q)
-    );
+    const all = users().filter(u => {
+      const mods = getUserModules(u).join(' ').toLowerCase();
+      return !q ||
+        u.nome.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.setor || '').toLowerCase().includes(q) ||
+        (PROFILES[u.perfil] || '').toLowerCase().includes(q) ||
+        mods.includes(q);
+    });
 
     let h = '<div class="between" style="margin:14px 0">'
       + '<div class="row">'
-      + '<input id="q" placeholder="Buscar por nome, e-mail, setor ou perfil..." value="' + esc(st.q) + '" style="width:310px">'
+      + '<input id="q" placeholder="Buscar por nome, e-mail, setor, perfil ou módulo..." value="' + esc(st.q) + '" style="width:340px">'
       + '<span class="muted">' + all.length + ' usuário(s) exibido(s)</span>'
       + '</div>'
       + '<button class="ghost sm" id="btn-toggle-all-pwd">Mostrar / Ocultar Todas as Senhas</button>'
@@ -481,8 +601,9 @@
       + '<th>E-mail / Login</th>'
       + '<th>Senha</th>'
       + '<th>Setor</th>'
-      + '<th>Tipo de Acesso</th>'
-      + '<th>Permissões Liberadas</th>'
+      + '<th>Perfil</th>'
+      + '<th>Módulos Liberados (Home)</th>'
+      + '<th>Permissões</th>'
       + '<th>Status</th>'
       + '<th>Ações</th>'
       + '</tr></thead><tbody>'
@@ -496,7 +617,8 @@
           + '<button type="button" class="pwd-toggle" data-pwd="' + u.id + '">' + (showPwd ? 'Ocultar' : 'Ver') + '</button></span></td>'
           + '<td class="muted">' + esc(u.setor || '—') + '</td>'
           + '<td><span class="badge ' + (u.perfil === 'master' ? 'master' : u.perfil === 'admin' ? 'admin' : '') + '">' + esc(PROFILES[u.perfil] || u.perfil) + '</span></td>'
-          + '<td style="max-width:250px">' + permSummary(u) + '</td>'
+          + '<td style="max-width:260px">' + modulesSummary(u) + '</td>'
+          + '<td style="max-width:210px">' + permSummary(u) + '</td>'
           + '<td><span class="dot" style="background:' + (u.status === 'ativo' ? 'var(--success)' : 'var(--error)') + '"></span>' + esc(u.status) + '</td>'
           + '<td style="white-space:nowrap">'
           + '<button class="sec sm" data-edit="' + u.id + '">Editar</button> '
@@ -517,6 +639,9 @@
     const perfil = document.getElementById('f-perfil').value;
     const status = document.getElementById('f-status').value;
     const senha = document.getElementById('f-senha').value.trim();
+    const modules = perfil === 'master'
+      ? [...HOME_MODULES]
+      : [...document.querySelectorAll('[data-mod]')].filter(c => c.checked).map(c => c.dataset.mod);
     const perms = perfil === 'master'
       ? PERMS.map(p => p.id)
       : [...document.querySelectorAll('[data-perm]')].filter(c => c.checked).map(c => c.dataset.perm);
@@ -539,21 +664,22 @@
         perfil,
         status,
         senha,
+        modules,
         perms,
         criado: now()
       });
       setUsers(all);
-      log('Gestor', 'Novo usuário cadastrado', nome + ' (' + mail + ')');
+      log('Gestor', 'Novo usuário cadastrado', nome + ' (' + modules.length + ' módulo(s))');
       st.edit = null;
       st.form = null;
-      return flash('Usuário cadastrado! Clique em "Salvar no Código (.html)" para gravar no arquivo.', 'ok');
+      return flash('Usuário cadastrado com acesso aos módulos selecionados! Clique em "Salvar no Código (.html)" para gravar no arquivo.', 'ok');
     }
 
     const i = all.findIndex(u => u.id === st.edit);
     if (i >= 0) {
-      all[i] = {...all[i], nome, email: mail, setor, perfil, status, senha, perms};
+      all[i] = {...all[i], nome, email: mail, setor, perfil, status, senha, modules, perms};
       setUsers(all);
-      log('Gestor', 'Usuário atualizado', nome + ' (' + mail + ')');
+      log('Gestor', 'Usuário e módulos atualizados', nome + ' (' + modules.length + ' módulo(s))');
     }
     st.edit = null;
     st.form = null;
@@ -573,17 +699,20 @@
 
   function permsView(){
     const all = users();
-    return '<div class="card" style="margin:14px 0"><h2>Matriz de Tipos de Acesso e Permissões</h2>'
-      + '<div class="muted" style="margin:6px 0 12px">Resumo consolidado dos recursos liberados para cada usuário cadastrado.</div>'
-      + '<div class="scroll"><table><thead><tr><th>Usuário</th><th>Tipo de Acesso</th>'
-      + PERMS.map(p => '<th title="' + esc(p.d) + '">' + esc(p.t.split(' ')[0]) + '</th>').join('')
+    return '<div class="card" style="margin:14px 0"><h2>Matriz de Acesso aos Módulos da Home</h2>'
+      + '<div class="muted" style="margin:6px 0 12px">Resumo por usuário dos módulos liberados na tela inicial do PCP.</div>'
+      + '<div class="scroll"><table><thead><tr><th>Usuário</th><th>Perfil</th>'
+      + HOME_MODULES.map(m => '<th>' + esc(m) + '</th>').join('')
       + '</tr></thead><tbody>'
-      + all.map(x => '<tr><td><b>' + esc(x.nome) + '</b></td>'
-        + '<td><span class="badge ' + (x.perfil === 'master' ? 'master' : x.perfil === 'admin' ? 'admin' : '') + '">' + esc(PROFILES[x.perfil] || x.perfil) + '</span></td>'
-        + PERMS.map(p => '<td>' + (x.perfil === 'master'
-          ? '<span style="color:var(--success);font-weight:700">Total</span>'
-          : (x.perms.includes(p.id) ? '<span style="color:var(--success);font-weight:700">Sim</span>' : '<span class="muted">—</span>')) + '</td>').join('')
-        + '</tr>').join('')
+      + all.map(x => {
+        const uMods = getUserModules(x);
+        return '<tr><td><b>' + esc(x.nome) + '</b></td>'
+          + '<td><span class="badge ' + (x.perfil === 'master' ? 'master' : x.perfil === 'admin' ? 'admin' : '') + '">' + esc(PROFILES[x.perfil] || x.perfil) + '</span></td>'
+          + HOME_MODULES.map(m => '<td>' + (uMods.includes(m)
+            ? '<span style="color:var(--success);font-weight:700">Liberado</span>'
+            : '<span class="muted">—</span>') + '</td>').join('')
+          + '</tr>';
+      }).join('')
       + '</tbody></table></div></div>';
   }
 
@@ -640,17 +769,24 @@
       const obj = JSON.parse(document.getElementById('imp-txt').value);
       const list = obj.usuarios || obj;
       if (!Array.isArray(list) || !list.length) throw 0;
-      const clean = list.filter(u => u.nome && u.email).map(u => ({
-        id: u.id || uid(),
-        nome: u.nome,
-        email: String(u.email).toLowerCase(),
-        setor: u.setor || '',
-        perfil: PROFILES[u.perfil] ? u.perfil : 'operador',
-        status: ['ativo','bloqueado','inativo'].includes(u.status) ? u.status : 'ativo',
-        senha: u.senha || '123456',
-        perms: Array.isArray(u.perms) ? u.perms : (DEF[u.perfil] || DEF.operador),
-        criado: u.criado || now()
-      }));
+      const clean = list.filter(u => u.nome && u.email).map(u => {
+        const perfil = PROFILES[u.perfil] ? u.perfil : 'operador';
+        const modules = perfil === 'master'
+          ? [...HOME_MODULES]
+          : (Array.isArray(u.modules) ? u.modules.filter(m => HOME_MODULES.includes(m)) : [...(DEF_MODULES[perfil] || [])]);
+        return {
+          id: u.id || uid(),
+          nome: u.nome,
+          email: String(u.email).toLowerCase(),
+          setor: u.setor || '',
+          perfil,
+          status: ['ativo','bloqueado','inativo'].includes(u.status) ? u.status : 'ativo',
+          senha: u.senha || '123456',
+          modules,
+          perms: Array.isArray(u.perms) ? u.perms : (DEF[perfil] || DEF.operador),
+          criado: u.criado || now()
+        };
+      });
       if (!clean.length) throw 0;
       setUsers(clean);
       log('Gestor', 'Base importada via JSON', clean.length + ' usuário(s)');
@@ -674,7 +810,12 @@
     document.getElementById('btn-novo-topo').onclick = () => {
       st.view = 'usuarios';
       st.edit = null;
-      st.form = {perfil: 'operador', status: 'ativo', perms: DEF.operador};
+      st.form = {
+        perfil: 'operador',
+        status: 'ativo',
+        modules: [...DEF_MODULES.operador],
+        perms: [...DEF.operador]
+      };
       render();
     };
 
@@ -708,7 +849,13 @@
       document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
         st.edit = b.dataset.edit;
         const found = users().find(x => x.id === b.dataset.edit);
-        st.form = found ? JSON.parse(JSON.stringify(found)) : null;
+        if (found) {
+          const copy = JSON.parse(JSON.stringify(found));
+          copy.modules = getUserModules(copy);
+          st.form = copy;
+        } else {
+          st.form = null;
+        }
         render();
       });
 
@@ -716,16 +863,33 @@
 
       const sel = document.getElementById('f-perfil');
       if (sel) sel.onchange = () => {
+        const current = captureFormState();
+        const novoPerfil = sel.value;
         st.form = {
-          ...st.form,
-          nome: document.getElementById('f-nome').value,
-          email: document.getElementById('f-mail').value,
-          setor: document.getElementById('f-setor').value,
-          status: document.getElementById('f-status').value,
-          senha: document.getElementById('f-senha').value,
-          perfil: sel.value,
-          perms: DEF[sel.value] || []
+          ...current,
+          perfil: novoPerfil,
+          modules: [...(DEF_MODULES[novoPerfil] || [])],
+          perms: [...(DEF[novoPerfil] || [])]
         };
+        render();
+      };
+
+      const btnModAll = document.getElementById('btn-mod-all');
+      if (btnModAll) btnModAll.onclick = () => {
+        st.form = {...captureFormState(), modules: [...HOME_MODULES]};
+        render();
+      };
+
+      const btnModDefault = document.getElementById('btn-mod-default');
+      if (btnModDefault) btnModDefault.onclick = () => {
+        const current = captureFormState();
+        st.form = {...current, modules: [...(DEF_MODULES[current.perfil] || [])]};
+        render();
+      };
+
+      const btnModNone = document.getElementById('btn-mod-none');
+      if (btnModNone) btnModNone.onclick = () => {
+        st.form = {...captureFormState(), modules: []};
         render();
       };
 

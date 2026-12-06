@@ -907,6 +907,7 @@
   <script>
     const SUPABASE_URL = 'https://aaklqpgiuqnhbzobzrax.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SYTSj14vVV3YcgBVh-mLow_TPPcpMhj';
+    const ACTION_REDIRECT_URL = 'https://github.com/s4mu3l-king/PCP/blob/main/Diversos/Login/Gemini_Generated_Image_zd7vgozd7vgozd7v.jpeg?raw=true';
 
     (function initHomePage() {
       const dateEl = document.getElementById('current-date');
@@ -967,41 +968,30 @@
       });
 
       const drawer = document.getElementById('module-drawer');
-      const drawerTitle = document.getElementById('drawer-title');
-      const drawerBody = document.getElementById('drawer-body');
       const drawerClose = document.getElementById('drawer-close');
-
-      function openActionDrawer(moduleName, actionName) {
-        const currentSafra = safraSelect.value;
-        drawerTitle.textContent = `${moduleName} — ${actionName}`;
-        drawerBody.textContent = `Ação "${actionName}" iniciada no contexto da Safra ${currentSafra}. Conecte esta função à sua rota, modal, tabela ou planilha operacional para executar a rotina diretamente.`;
-        drawer.classList.add('module-drawer--open');
-      }
 
       document.querySelectorAll('.flyout-action').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const moduleEl = btn.closest('.nav-module');
-          const moduleName = moduleEl ? moduleEl.getAttribute('data-module') : 'Módulo';
           const actionName = btn.getAttribute('data-action') || btn.textContent.trim();
           if (actionName === 'Usuários') {
             window.location.href = 'Usuarios.html';
             return;
           }
-          openActionDrawer(moduleName, actionName);
+          window.location.href = ACTION_REDIRECT_URL;
         });
       });
 
       document.querySelectorAll('.nav-module__btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const moduleEl = btn.closest('.nav-module');
-          const moduleName = moduleEl ? moduleEl.getAttribute('data-module') : 'Módulo';
-          openActionDrawer(moduleName, 'Visão Geral do Módulo');
+          window.location.href = ACTION_REDIRECT_URL;
         });
       });
 
-      drawerClose.addEventListener('click', () => {
-        drawer.classList.remove('module-drawer--open');
-      });
+      if (drawerClose) {
+        drawerClose.addEventListener('click', () => {
+          drawer.classList.remove('module-drawer--open');
+        });
+      }
     })();
   </script>
 
