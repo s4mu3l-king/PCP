@@ -21,7 +21,7 @@
       --status-alert: #c92a2a;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -39,7 +39,6 @@
       caret-color: transparent;
     }
 
-    /* Faixa superior de data e safra */
     .top-utility {
       background-color: var(--green-dark);
       color: #ffffff;
@@ -119,7 +118,6 @@
       background-color: rgba(255, 255, 255, 0.14);
     }
 
-    /* Faixa superior principal ocupada por Indicadores e Alertas */
     .indicators-header-band {
       background-color: var(--silver-surface);
       border-bottom: 1px solid var(--silver-border);
@@ -157,7 +155,6 @@
       color: var(--text-secondary);
     }
 
-    /* 5 Indicadores Operacionais */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -217,7 +214,6 @@
     .dot--warn { background-color: var(--status-warn); }
     .dot--alert { background-color: var(--status-alert); }
 
-    /* Corpo principal: Menu vertical à esquerda + Área expandida de Alertas */
     .workspace {
       flex: 1;
       display: flex;
@@ -227,7 +223,6 @@
       align-items: stretch;
     }
 
-    /* Menu lateral vertical */
     .sidebar-nav {
       width: 248px;
       flex-shrink: 0;
@@ -294,7 +289,6 @@
       opacity: 1;
     }
 
-    /* Popover / subpainel flutuante com ações ao passar o mouse */
     .nav-module__flyout {
       display: none;
       position: absolute;
@@ -351,7 +345,6 @@
       font-weight: 600;
     }
 
-    /* Painel principal expandido de Alertas e Pendências */
     .alerts-workspace {
       flex: 1;
       background-color: var(--silver-surface);
@@ -439,17 +432,9 @@
       box-shadow: 0 6px 16px rgba(15, 66, 36, 0.07);
     }
 
-    .alert-card--critico {
-      border-left-color: var(--status-alert);
-    }
-
-    .alert-card--atencao {
-      border-left-color: var(--status-warn);
-    }
-
-    .alert-card--info {
-      border-left-color: var(--status-ok);
-    }
+    .alert-card--critico { border-left-color: var(--status-alert); }
+    .alert-card--atencao { border-left-color: var(--status-warn); }
+    .alert-card--info { border-left-color: var(--status-ok); }
 
     .alert-card__content {
       display: flex;
@@ -501,22 +486,10 @@
       border-radius: 999px;
     }
 
-    .severity-pill--critico {
-      background-color: #ffe8e8;
-      color: var(--status-alert);
-    }
+    .severity-pill--critico { background-color: #ffe8e8; color: var(--status-alert); }
+    .severity-pill--atencao { background-color: #fff4db; color: var(--status-warn); }
+    .severity-pill--info { background-color: #e6f7ee; color: var(--status-ok); }
 
-    .severity-pill--atencao {
-      background-color: #fff4db;
-      color: var(--status-warn);
-    }
-
-    .severity-pill--info {
-      background-color: #e6f7ee;
-      color: var(--status-ok);
-    }
-
-    /* Drawer / painel funcional de módulo aberto */
     .module-drawer {
       display: none;
       background-color: var(--green-soft);
@@ -561,50 +534,21 @@
     }
 
     @media (max-width: 1120px) {
-      .kpi-strip {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+      .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (max-width: 860px) {
-      .workspace {
-        flex-direction: column;
-      }
-
-      .sidebar-nav {
-        width: 100%;
-      }
-
-      .nav-module__flyout {
-        position: static;
-        width: 100%;
-        margin-top: 6px;
-        box-shadow: none;
-      }
-
-      .kpi-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .top-utility__spacer {
-        display: none;
-      }
-
-      .top-utility__date {
-        position: static;
-        transform: none;
-      }
+      .workspace { flex-direction: column; }
+      .sidebar-nav { width: 100%; }
+      .nav-module__flyout { position: static; width: 100%; margin-top: 6px; box-shadow: none; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-utility__spacer { display: none; }
+      .top-utility__date { position: static; transform: none; }
     }
 
     @media (max-width: 560px) {
-      .kpi-strip {
-        grid-template-columns: 1fr;
-      }
-
-      .alert-card {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+      .kpi-strip { grid-template-columns: 1fr; }
+      .alert-card { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
@@ -613,9 +557,9 @@
   <div class="top-utility">
     <div class="top-utility__spacer" aria-hidden="true"></div>
 
-    <time id="current-date" class="top-utility__date" datetime="2026-12-04">
-      <span class="top-utility__day">SEXTA-FEIRA,</span>
-      <span class="top-utility__date-text">04 DEZEMBRO 2026</span>
+    <time id="current-date" class="top-utility__date" datetime="2026-12-06">
+      <span class="top-utility__day">DOMINGO,</span>
+      <span class="top-utility__date-text">06 DEZEMBRO 2026</span>
     </time>
 
     <div class="safra-selector">
@@ -907,7 +851,6 @@
   <script>
     const SUPABASE_URL = 'https://aaklqpgiuqnhbzobzrax.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SYTSj14vVV3YcgBVh-mLow_TPPcpMhj';
-    const ACTION_REDIRECT_URL = 'https://github.com/s4mu3l-king/PCP/blob/main/Diversos/Login/Gemini_Generated_Image_zd7vgozd7vgozd7v.jpeg?raw=true';
 
     (function initHomePage() {
       const dateEl = document.getElementById('current-date');
@@ -968,30 +911,53 @@
       });
 
       const drawer = document.getElementById('module-drawer');
+      const drawerTitle = document.getElementById('drawer-title');
+      const drawerBody = document.getElementById('drawer-body');
       const drawerClose = document.getElementById('drawer-close');
 
+      function openDrawer(moduleName, actionName) {
+        if (!drawer || !drawerTitle || !drawerBody) return;
+        drawerTitle.textContent = `${moduleName} — ${actionName}`;
+        drawerBody.textContent = `Ação "${actionName}" selecionada no módulo ${moduleName}. Conecte esta rota à tela ou rotina específica quando desejar.`;
+        drawer.classList.add('module-drawer--open');
+      }
+
+      if (drawerClose && drawer) {
+        drawerClose.addEventListener('click', () => {
+          drawer.classList.remove('module-drawer--open');
+        });
+      }
+
       document.querySelectorAll('.flyout-action').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const moduleEl = btn.closest('.nav-module');
+          const moduleName = moduleEl ? (moduleEl.getAttribute('data-module') || 'Módulo') : 'Módulo';
           const actionName = btn.getAttribute('data-action') || btn.textContent.trim();
-          if (actionName === 'Usuários') {
-            window.location.href = 'Usuarios.html';
+
+          if (moduleName === 'Qualidade') {
+            window.location.href = 'Qualidade.html';
             return;
           }
-          window.location.href = ACTION_REDIRECT_URL;
+          if (actionName === 'Usuários') {
+            window.location.href = encodeURI('Usuários.html');
+            return;
+          }
+          openDrawer(moduleName, actionName);
         });
       });
 
       document.querySelectorAll('.nav-module__btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          window.location.href = ACTION_REDIRECT_URL;
+          const moduleEl = btn.closest('.nav-module');
+          const moduleName = moduleEl ? (moduleEl.getAttribute('data-module') || 'Módulo') : 'Módulo';
+          if (moduleName === 'Qualidade') {
+            window.location.href = 'Qualidade.html';
+            return;
+          }
+          openDrawer(moduleName, 'Visão geral do módulo');
         });
       });
-
-      if (drawerClose) {
-        drawerClose.addEventListener('click', () => {
-          drawer.classList.remove('module-drawer--open');
-        });
-      }
     })();
   </script>
 
