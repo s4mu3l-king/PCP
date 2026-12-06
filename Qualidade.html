@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualidade · Laudos | Central de Gestão PCP - Cereal Ouro</title>
+<style>
+  :root{
+    --bg:#f1f4f6;
+    --card:#ffffff;
+    --input:#f8faf9;
+    --readonly-bg:#eef2f5;
+    --border:#d5dde3;
+    --border-hover:#165b33;
+    --fg:#18251e;
+    --muted:#4e6056;
+    --primary:#165b33;
+    --primary-dark:#0f4224;
+    --primary-hover:#124b29;
+    --secondary:#eaf4ee;
+    --secondary-fg:#0f4224;
+    --secondary-border:#c5ddcf;
+    --silver:#e4e9ed;
+    --ok-bg:#e7f6ee;
+    --ok-fg:#146c3e;
+    --ok-bd:#9fd3b5;
+    --err-bg:#fff0f0;
+    --err-fg:#b42323;
+    --err-bd:#f0b4b4;
+    --warn-bg:#fff8e1;
+    --warn-fg:#8a5a00;
+    --warn-bd:#f0cf75;
+    --wait-bg:#eaf3ff;
+    --wait-fg:#1456a8;
+    --wait-bd:#a9c9f5;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px;
+    line-height:1.45;
+  }
+  .topbar{
+    background:var(--primary-dark);
+    color:#fff;
+    padding:12px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .topbar__left{display:flex;align-items:center;gap:14px}
+  .btn-back-icon{
+    width:38px;height:38px;border-radius:9px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.26);
+    color:#fff;text-decoration:none;
+    display:inline-grid;place-items:center;
+    transition:background-color .15s ease,transform .15s ease,border-color .15s ease;
+    flex-shrink:0;
+  }
+  .btn-back-icon:hover{
+    background:#ffffff;
+    color:var(--primary-dark);
+    border-color:#ffffff;
+    transform:translateX(-2px);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-badge{
+    width:38px;height:38px;border-radius:9px;
+    background:var(--primary);border:1px solid rgba(255,255,255,.22);
+    display:grid;place-items:center;font-weight:800;font-size:13px;
+  }
+  .brand h1{margin:0;font-size:17px;font-weight:700;color:#fff}
+  .brand small{display:block;font-size:12px;color:#c7e5d4}
+  .main-menu{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .menu-group{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.08);
+    padding:5px 8px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .menu-group__label{
+    font-size:11px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;color:#a8dfc0;padding:0 4px;
+  }
+  .nav-pill{
+    background:transparent;color:#fff;border:1px solid transparent;
+    border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;
+    cursor:pointer;transition:.15s ease;
+  }
+  .nav-pill:hover{background:rgba(255,255,255,.14)}
+  .nav-pill.active{background:#fff;color:var(--primary-dark)}
+
+  .wrap{max-width:1380px;margin:0 auto;padding:20px 18px 64px;display:grid;gap:16px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:16px 18px;box-shadow:0 2px 10px rgba(15,66,36,.04);
+  }
+  .card-title{
+    margin:0 0 12px;font-size:15px;font-weight:700;color:var(--primary-dark);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .muted{color:var(--muted);font-size:12px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .between{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .kpi{
+    background:var(--card);border:1px solid var(--border);border-top:4px solid var(--primary);
+    border-radius:10px;padding:13px 15px;
+    box-shadow:0 2px 8px rgba(15,66,36,.03);
+  }
+  .kpi span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+  .kpi b{display:block;font-size:23px;font-weight:800;color:var(--primary-dark);margin-top:3px}
+  .kpi small{font-size:11.5px;color:var(--muted)}
+
+  .source-banner{
+    background:linear-gradient(90deg,#edf6f0 0%,#f4f7f9 100%);
+    border:1px solid #c5ddcf;
+    border-radius:10px;
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .source-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+    font-size:11.5px;font-weight:700;background:#ffffff;border:1px solid #bfd7c8;color:var(--primary-dark);
+  }
+
+  .readonly-box{
+    background:var(--readonly-bg);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 10px;
+    font-size:13px;
+    color:var(--fg);
+    min-height:36px;
+    display:flex;
+    align-items:center;
+  }
+
+  .grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  input,select,textarea{
+    width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;
+    background:var(--input);color:var(--fg);font:inherit;font-size:13px;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--border-hover);background:#fff;
+    box-shadow:0 0 0 2px rgba(22,91,51,.12);
+  }
+
+  button{
+    font:inherit;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;
+    border:1px solid transparent;background:var(--primary);color:#fff;cursor:pointer;
+  }
+  button:hover{background:var(--primary-hover)}
+  button.sec{background:var(--secondary);color:var(--secondary-fg);border-color:var(--secondary-border)}
+  button.sec:hover{background:#dcf0e4}
+  button.ghost{background:#fff;color:var(--fg);border-color:var(--border)}
+  button.ghost:hover{border-color:var(--primary);color:var(--primary)}
+  button.sm{padding:5px 9px;font-size:12px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+
+  .row-actions{display:inline-flex;align-items:center;gap:6px}
+  .row-action-btn{
+    height:30px;padding:0 10px;font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  }
+
+  /* Único bloco editável da tela */
+  .decision-card{
+    background:linear-gradient(180deg,#f5fbf7 0%,#eef7f1 100%);
+    border:2px solid var(--primary);
+    border-radius:12px;
+    padding:16px 18px;
+    display:grid;
+    gap:14px;
+    box-shadow:0 6px 18px rgba(22,91,51,.09);
+  }
+  .decision-card.is-minimized{gap:0;padding-bottom:14px}
+  .decision-card__header{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding-bottom:10px;border-bottom:1px solid #c6dfd0;
+  }
+  .decision-card.is-minimized .decision-card__header{padding-bottom:0;border-bottom:none}
+  .decision-card__body{display:grid;gap:14px}
+  .decision-card.is-minimized .decision-card__body{display:none}
+  .decision-card__title{
+    margin:0;font-size:16.5px;font-weight:800;color:var(--primary-dark);
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-minimize{
+    background:#ffffff;color:var(--primary-dark);border:1px solid #9dc6ae;
+    border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .btn-minimize:hover{background:#eaf4ee;border-color:var(--primary)}
+  .decision-options{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+  }
+  .decision-btn{
+    background:#ffffff;color:var(--fg);border:1.5px solid var(--border);
+    border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:12.5px;font-weight:700;text-align:center;
+    transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease,background-color .15s ease;
+  }
+  .decision-btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.06)}
+  .decision-btn[data-choice="Aprovado"].is-selected{
+    background:var(--ok-bg);color:var(--ok-fg);border-color:#198754;
+    box-shadow:0 0 0 2px rgba(25,135,84,.2);
+  }
+  .decision-btn[data-choice="Reprovado"].is-selected{
+    background:var(--err-bg);color:var(--err-fg);border-color:#c92a2a;
+    box-shadow:0 0 0 2px rgba(201,42,42,.2);
+  }
+  .decision-btn[data-choice="Decisão Comitê de Qualidade"].is-selected{
+    background:var(--warn-bg);color:var(--warn-fg);border-color:#c77d00;
+    box-shadow:0 0 0 2px rgba(199,125,0,.22);
+  }
+  .decision-btn[data-choice="Aguardando Análise"].is-selected{
+    background:var(--wait-bg);color:var(--wait-fg);border-color:#1d6fd1;
+    box-shadow:0 0 0 2px rgba(29,111,209,.22);
+  }
+
+  .status-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+    font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap;
+  }
+  .st-aprovado{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+  .st-reprovado{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+  .st-comite{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+  .st-aguardando{background:var(--wait-bg);color:var(--wait-fg);border-color:var(--wait-bd)}
+
+  tr.row-aprovado td{background:#f5fcf8}
+  tr.row-reprovado td{background:#fff7f7}
+  tr.row-comite td{background:#fffdf3}
+  tr.row-aguardando td{background:#f4f9ff}
+  tr.is-active-row td{outline:2px solid var(--primary);outline-offset:-2px}
+
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{
+    text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;
+    color:var(--muted);padding:9px 8px;border-bottom:1px solid var(--border);
+    background:#f4f7f8;white-space:nowrap;
+  }
+  td{padding:9px 8px;border-bottom:1px solid #e7edf1;vertical-align:middle}
+  tbody tr:hover td{filter:brightness(.985)}
+
+  .count-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+    border-radius:999px;font-size:12px;font-weight:700;
+    background:var(--silver);color:var(--primary-dark);border:1px solid #cbd5dc;
+  }
+
+  .toast{
+    padding:10px 14px;border-radius:9px;font-size:13px;font-weight:600;
+    border:1px solid var(--border);background:#fff;
+  }
+  .toast.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+  .toast.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+
+  .hist-list{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto}
+  .hist-item{
+    border:1px solid var(--border);border-left:4px solid var(--primary);
+    border-radius:8px;padding:8px 11px;background:#fafcfc;font-size:12px;
+  }
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(15,28,20,.52);
+    display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal-box{
+    background:#fff;border:1px solid var(--border);border-radius:12px;
+    max-width:860px;width:100%;max-height:88vh;overflow-y:auto;padding:18px 20px;
+  }
+
+  @media(max-width:1280px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:1100px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .decision-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:680px){
+    .kpis,.grid3,.grid6,.decision-options{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__left">
+    <a class="btn-back-icon" href="Home.html" title="Voltar à Home" aria-label="Voltar à Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"/>
+        <path d="M12 19l-7-7 7-7"/>
+      </svg>
+    </a>
+
+    <div class="brand">
+      <div class="brand-badge">PCP</div>
+      <div>
+        <h1>Central de Gestão PCP · Qualidade</h1>
+        <small>Monitoramento de Sementes — Cereal Ouro</small>
+      </div>
+    </div>
+  </div>
+
+  <nav class="main-menu" aria-label="Menu principal">
+    <div class="menu-group">
+      <span class="menu-group__label">LAUDOS</span>
+      <button type="button" class="nav-pill active" data-tab="pre-colheita">Pré-Colheita</button>
+      <button type="button" class="nav-pill" data-tab="pre-lote">Pré-Lote</button>
+      <button type="button" class="nav-pill" data-tab="lotes">Lotes</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div id="feedback" class="toast" style="display:none"></div>
+
+  <!-- Indicadores de Qualidade -->
+  <section class="kpis" aria-label="Indicadores de Qualidade">
+    <div class="kpi">
+      <span>Total de Registros</span>
+      <b id="kpi-total">0</b>
+      <small>Registros na tabela LAUDOS</small>
+    </div>
+    <div class="kpi" style="border-top-color:#198754">
+      <span>Aprovados</span>
+      <b id="kpi-aprovado" style="color:#146c3e">0</b>
+      <small id="kpi-pct-aprovado">0% do total</small>
+    </div>
+    <div class="kpi" style="border-top-color:#c92a2a">
+      <span>Reprovados</span>
+      <b id="kpi-reprovado" style="color:#b42323">0</b>
+      <small>Status Reprovado</small>
+    </div>
+    <div class="kpi" style="border-top-color:#c77d00">
+      <span>Decisão Comitê de Qualidade</span>
+      <b id="kpi-comite" style="color:#8a5a00">0</b>
+      <small>Em avaliação do comitê</small>
+    </div>
+    <div class="kpi" style="border-top-color:#1d6fd1">
+      <span>Aguardando Análise</span>
+      <b id="kpi-aguardando" style="color:#1456a8">0</b>
+      <small>Sem decisão final</small>
+    </div>
+  </section>
+
+  <!-- VISÃO 1: PRÉ-COLHEITA (SOMENTE VISUALIZAÇÃO DA TABELA LAUDOS + ÚNICO ITEM EDITÁVEL: ANÁLISE E DECISÃO DE QUALIDADE) -->
+  <section id="view-pre-colheita" style="display:grid;gap:16px">
+    <div class="source-banner">
+      <div class="row">
+        <span class="source-pill">🗄️ Supabase · Tabela: LAUDOS (Somente Visualização)</span>
+        <span id="pc-sync-status" class="muted">Carregando dados da tabela LAUDOS...</span>
+      </div>
+      <div class="row">
+        <span id="pc-filtered-count" class="count-badge">0 registros exibidos</span>
+        <button type="button" class="ghost sm" id="btn-pc-clear-filters">Limpar Filtros</button>
+        <button type="button" class="sec sm" id="btn-pc-reload">Atualizar Supabase</button>
+        <button type="button" class="sm" id="btn-pc-export-excel">Exportar Excel</button>
+      </div>
+    </div>
+
+    <!-- Campos da Tabela LAUDOS em Modo Somente Visualização -->
+    <div class="card" style="display:grid;gap:12px">
+      <div class="between">
+        <div>
+          <h2 class="card-title" style="margin:0">Dados do Laudo · Pré-Colheita (Somente Visualização)</h2>
+          <span class="muted">Os dados vindos da tabela LAUDOS são somente leitura; apenas Análise e Decisão de Qualidade é editável.</span>
+        </div>
+        <span id="pc-selected-tag" class="count-badge">Nenhum registro selecionado</span>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label>Modalidade</label>
+          <div id="ro-pc-modalidade" class="readonly-box">—</div>
+        </div>
+        <div>
+          <label>Nome do Produtor</label>
+          <div id="ro-pc-produtor" class="readonly-box">—</div>
+        </div>
+        <div>
+          <label>Fazenda</label>
+          <div id="ro-pc-fazenda" class="readonly-box">—</div>
+        </div>
+        <div>
+          <label>Cultivar</label>
+          <div id="ro-pc-cultivar" class="readonly-box">—</div>
+        </div>
+        <div>
+          <label>Categoria a Produzir</label>
+          <div id="ro-pc-categoria" class="readonly-box">—</div>
+        </div>
+        <div>
+          <label>Campo</label>
+          <div id="ro-pc-campo" class="readonly-box">—</div>
+        </div>
+      </div>
+
+      <div>
+        <label>Observações Gerais</label>
+        <div id="ro-pc-obs" class="readonly-box" style="min-height:48px;align-items:flex-start">—</div>
+      </div>
+    </div>
+
+    <!-- ÚNICO ITEM EDITÁVEL: ANÁLISE E DECISÃO DE QUALIDADE -->
+    <div id="decision-card" class="decision-card" aria-label="Análise e Decisão de Qualidade">
+      <div class="decision-card__header">
+        <h2 class="decision-card__title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>Análise e Decisão de Qualidade (Editável)</span>
+        </h2>
+        <div class="row">
+          <span id="decision-current-pill" class="status-badge st-aguardando">⏳ Aguardando Análise</span>
+          <button type="button" class="btn-minimize" id="btn-toggle-decision" aria-expanded="true" title="Minimizar ou expandir seção">
+            <span id="btn-toggle-decision-icon" aria-hidden="true">−</span>
+            <span id="btn-toggle-decision-text">Minimizar</span>
+          </button>
+        </div>
+      </div>
+
+      <input type="hidden" id="f-status" value="Aguardando Análise">
+
+      <div class="decision-card__body">
+        <div class="decision-options" role="group" aria-label="Opções de decisão de qualidade">
+          <button type="button" class="decision-btn" data-choice="Aprovado">✅ Aprovado</button>
+          <button type="button" class="decision-btn" data-choice="Reprovado">❌ Reprovado</button>
+          <button type="button" class="decision-btn" data-choice="Decisão Comitê de Qualidade">⚠️ Decisão Comitê de Qualidade</button>
+          <button type="button" class="decision-btn is-selected" data-choice="Aguardando Análise">⏳ Aguardando Análise</button>
+        </div>
+
+        <div>
+          <label for="f-comentario-hist">Comentário para o Histórico de Aprovação</label>
+          <input id="f-comentario-hist" type="text" placeholder="Selecione um registro na tabela e registre o comentário da decisão...">
+        </div>
+
+        <div>
+          <label for="f-parecer">Parecer Técnico (justificativas, aprovação/reprovação, Comitê de Qualidade, restrições e recomendações)</label>
+          <textarea id="f-parecer" rows="3" placeholder="Descreva o parecer técnico para o registro selecionado..."></textarea>
+        </div>
+
+        <div class="row">
+          <button type="button" id="btn-salvar-decisao" disabled>Salvar Decisão de Qualidade</button>
+          <span class="muted" id="decision-target-hint">Clique em "Decisão" em um registro da tabela para editar.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pesquisa e Tabela Dinâmica de Pré-Colheita -->
+    <div class="card" style="display:grid;gap:14px">
+      <div class="between">
+        <div>
+          <h2 class="card-title" style="margin:0">Registros de Pré-Colheita (Supabase · LAUDOS)</h2>
+          <span class="muted">Verde: Aprovado · Vermelho: Reprovado · Amarelo: Decisão Comitê de Qualidade · Azul: Aguardando Análise</span>
+        </div>
+      </div>
+
+      <div class="grid6">
+        <div>
+          <label for="pc-flt-modalidade">Modalidade</label>
+          <input id="pc-flt-modalidade" type="text" placeholder="Pesquisar modalidade...">
+        </div>
+        <div>
+          <label for="pc-flt-produtor">Produtor</label>
+          <input id="pc-flt-produtor" type="text" placeholder="Pesquisar produtor...">
+        </div>
+        <div>
+          <label for="pc-flt-fazenda">Fazenda</label>
+          <input id="pc-flt-fazenda" type="text" placeholder="Pesquisar fazenda...">
+        </div>
+        <div>
+          <label for="pc-flt-cultivar">Cultivar</label>
+          <input id="pc-flt-cultivar" type="text" placeholder="Pesquisar cultivar...">
+        </div>
+        <div>
+          <label for="pc-flt-categoria">Categoria</label>
+          <input id="pc-flt-categoria" type="text" placeholder="Pesquisar categoria...">
+        </div>
+        <div>
+          <label for="pc-flt-status">Status</label>
+          <select id="pc-flt-status">
+            <option value="">Todos os Status</option>
+            <option value="Aprovado">Aprovado</option>
+            <option value="Reprovado">Reprovado</option>
+            <option value="Decisão Comitê de Qualidade">Decisão Comitê de Qualidade</option>
+            <option value="Aguardando Análise">Aguardando Análise</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID / Ref.</th>
+              <th>Status</th>
+              <th>Modalidade</th>
+              <th>Nome do Produtor</th>
+              <th>Fazenda</th>
+              <th>Cultivar</th>
+              <th>Categoria a Produzir</th>
+              <th>Campo</th>
+              <th>Observações Gerais</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pre-colheita"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISÃO 2: PRÉ-LOTE -->
+  <section id="view-pre-lote" class="card" style="display:none;gap:12px">
+    <div class="between">
+      <div>
+        <h2 class="card-title" style="margin:0">LAUDOS · Pré-Lote (Somente Visualização)</h2>
+        <span class="muted">Dados carregados da tabela LAUDOS no Supabase.</span>
+      </div>
+      <span id="pl-ro-count" class="count-badge">0 registros</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID / Ref.</th>
+            <th>Status</th>
+            <th>Modalidade</th>
+            <th>Nome do Produtor</th>
+            <th>Fazenda</th>
+            <th>Cultivar</th>
+            <th>Categoria a Produzir</th>
+            <th>Campo</th>
+            <th>Observações Gerais</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-pre-lote"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VISÃO 3: LOTES -->
+  <section id="view-lotes" class="card" style="display:none;gap:12px">
+    <div class="between">
+      <div>
+        <h2 class="card-title" style="margin:0">LAUDOS · Lotes (Somente Visualização)</h2>
+        <span class="muted">Visualização consolidada da tabela LAUDOS no Supabase.</span>
+      </div>
+      <span id="lt-ro-count" class="count-badge">0 registros</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID / Ref.</th>
+            <th>Status</th>
+            <th>Modalidade</th>
+            <th>Nome do Produtor</th>
+            <th>Fazenda</th>
+            <th>Cultivar</th>
+            <th>Categoria a Produzir</th>
+            <th>Campo</th>
+            <th>Observações Gerais</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-lotes"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Somente Visualização -->
+<div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="between" style="margin-bottom:12px">
+      <h2 id="modal-title" style="margin:0;color:var(--primary-dark)">Detalhes do Registro</h2>
+      <button type="button" class="ghost sm" id="btn-close-modal">Fechar</button>
+    </div>
+    <div id="modal-body" style="display:grid;gap:14px"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ==========================================================================
+     1. CONFIGURAÇÃO SUPABASE (TABELA "LAUDOS")
+     ========================================================================== */
+  const SUPABASE_CONFIG = {
+    url: 'https://aaklqpgiuqnhbzobzrax.supabase.co',
+    anonKey: 'sb_publishable_SYTSj14vVV3YcgBVh-mLow_TPPcpMhj',
+    table: 'LAUDOS',
+    pkColumn: 'id'
+  };
+
+  const DECISIONS_STORAGE_KEY = 'pcp_precolheita_supabase_decisoes_v1';
+
+  const nowIso = () => new Date().toISOString();
+  const fmtDateTime = iso => iso ? new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  function isBlank(v){
+    return v === null || v === undefined || String(v).trim() === '';
+  }
+
+  function pickField(row, candidates){
+    if (!row || typeof row !== 'object') return '';
+    const lowerMap = {};
+    for (const k of Object.keys(row)) {
+      lowerMap[k.toLowerCase().trim()] = row[k];
+    }
+    for (const name of candidates) {
+      const key = name.toLowerCase().trim();
+      if (key in lowerMap && !isBlank(lowerMap[key])) {
+        return String(lowerMap[key]).trim();
+      }
+    }
+    return '';
+  }
+
+  function resolveLaudoStatus(statusRaw, ckRaw, aeRaw, afRaw){
+    const direct = String(statusRaw || ckRaw || '').trim();
+    if (direct === 'Aprovado') return 'Aprovado';
+    if (direct === 'Reprovado') return 'Reprovado';
+    if (direct === 'Decisão Comitê de Qualidade' || direct === 'Decisao Comite de Qualidade') {
+      return 'Decisão Comitê de Qualidade';
+    }
+    if (direct === 'Aguardando Análise' || direct === 'Aguardando Analise') {
+      return 'Aguardando Análise';
+    }
+    if (isBlank(aeRaw) && isBlank(afRaw)) return 'Aguardando Análise';
+    return 'Aguardando Análise';
+  }
+
+  function loadSavedDecisions(){
+    try {
+      return JSON.parse(localStorage.getItem(DECISIONS_STORAGE_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveDecisionsMap(map){
+    localStorage.setItem(DECISIONS_STORAGE_KEY, JSON.stringify(map));
+  }
+
+  function normalizeSupabaseRow(row, index, savedDecisions){
+    const dbId = row[SUPABASE_CONFIG.pkColumn] ?? pickField(row, ['id', 'uuid', 'codigo', 'a', 'col_a']);
+    const refLabel = pickField(row, ['codigo', 'laudo', 'numero', 'a', 'col_a']) || String(dbId || (index + 1));
+
+    const modalidade  = pickField(row, ['modalidade', 'c', 'col_c']);
+    const produtor    = pickField(row, ['nome_produtor', 'produtor', 'nome do produtor', 'cm', 'col_cm']);
+    const fazenda     = pickField(row, ['fazenda', 'cn', 'col_cn']);
+    const cultivar    = pickField(row, ['cultivar', 'co', 'col_co']);
+    const categoria   = pickField(row, ['categoria_produzir', 'categoria', 'categoria a produzir', 'cp', 'col_cp']);
+    const campo       = pickField(row, ['campo', 'cq', 'col_cq']);
+    const observacoes = pickField(row, ['observacoes_gerais', 'observacoes', 'observações gerais', 'be', 'col_be']);
+    const statusRaw   = pickField(row, ['status', 'decisao_qualidade', 'decisão']);
+    const ckRaw       = pickField(row, ['ck', 'col_ck']);
+    const aeRaw       = pickField(row, ['ae', 'col_ae']);
+    const afRaw       = pickField(row, ['af', 'col_af']);
+    const parecerDb   = pickField(row, ['parecer_tecnico', 'parecer']);
+
+    const baseStatus = resolveLaudoStatus(statusRaw, ckRaw, aeRaw, afRaw);
+    const recordKey = String(dbId ?? `row_${index + 1}`);
+    const override = savedDecisions[recordKey];
+
+    return {
+      recordKey,
+      dbId,
+      rowNumber: index + 1,
+      refLabel,
+      modalidade,
+      produtor,
+      fazenda,
+      cultivar,
+      categoria,
+      campo,
+      observacoes,
+      status: override && override.status ? override.status : baseStatus,
+      parecer: override && typeof override.parecer === 'string' ? override.parecer : parecerDb,
+      historico: override && Array.isArray(override.historico) ? override.historico : []
+    };
+  }
+
+  const SupabaseLaudosService = {
+    headers(){
+      return {
+        'apikey': SUPABASE_CONFIG.anonKey,
+        'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      };
+    },
+
+    async fetchLaudos(savedDecisions){
+      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.table)}?select=*`;
+      const res = await fetch(endpoint, {
+        method: 'GET',
+        headers: this.headers(),
+        cache: 'no-store'
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Supabase HTTP ${res.status}: ${errText || res.statusText}`);
+      }
+
+      const rows = await res.json();
+      if (!Array.isArray(rows)) {
+        throw new Error('Resposta inesperada da tabela LAUDOS.');
+      }
+
+      return rows.map((row, idx) => normalizeSupabaseRow(row, idx, savedDecisions));
+    },
+
+    async updateDecision(rec, payload){
+      if (rec.dbId === undefined || rec.dbId === null || rec.dbId === '') {
+        return { synced: false, reason: 'Registro sem chave primária no Supabase.' };
+      }
+
+      const pkFilter = `${encodeURIComponent(SUPABASE_CONFIG.pkColumn)}=eq.${encodeURIComponent(String(rec.dbId))}`;
+      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.table)}?${pkFilter}`;
+
+      const body = {
+        status: payload.status,
+        parecer_tecnico: payload.parecer
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'PATCH',
+        headers: this.headers(),
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Falha ao atualizar no Supabase (${res.status}): ${errText}`);
+      }
+      return { synced: true };
+    }
+  };
+
+  /* ==========================================================================
+     2. ESTADO DA APLICAÇÃO
+     ========================================================================== */
+  let savedDecisions = loadSavedDecisions();
+  let allRecords = [];
+  let isLoaded = false;
+  let activeTab = 'pre-colheita';
+  let selectedRecordKey = null;
+  let isDecisionMinimized = false;
+
+  function showToast(msg, type = 'ok'){
+    const el = document.getElementById('feedback');
+    el.textContent = msg;
+    el.className = 'toast ' + type;
+    el.style.display = 'block';
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 4500);
+  }
+
+  function statusBadge(status){
+    if (status === 'Aprovado') return '<span class="status-badge st-aprovado">✅ Aprovado</span>';
+    if (status === 'Reprovado') return '<span class="status-badge st-reprovado">❌ Reprovado</span>';
+    if (status === 'Decisão Comitê de Qualidade') return '<span class="status-badge st-comite">⚠️ Decisão Comitê de Qualidade</span>';
+    return '<span class="status-badge st-aguardando">⏳ Aguardando Análise</span>';
+  }
+
+  function rowClass(status){
+    if (status === 'Aprovado') return 'row-aprovado';
+    if (status === 'Reprovado') return 'row-reprovado';
+    if (status === 'Decisão Comitê de Qualidade') return 'row-comite';
+    return 'row-aguardando';
+  }
+
+  function getFilteredRecords(){
+    const mod = document.getElementById('pc-flt-modalidade').value.trim().toLowerCase();
+    const prod = document.getElementById('pc-flt-produtor').value.trim().toLowerCase();
+    const faz = document.getElementById('pc-flt-fazenda').value.trim().toLowerCase();
+    const cult = document.getElementById('pc-flt-cultivar').value.trim().toLowerCase();
+    const cat = document.getElementById('pc-flt-categoria').value.trim().toLowerCase();
+    const st = document.getElementById('pc-flt-status').value;
+
+    return allRecords.filter(item => {
+      if (mod && !item.modalidade.toLowerCase().includes(mod)) return false;
+      if (prod && !item.produtor.toLowerCase().includes(prod)) return false;
+      if (faz && !item.fazenda.toLowerCase().includes(faz)) return false;
+      if (cult && !item.cultivar.toLowerCase().includes(cult)) return false;
+      if (cat && !item.categoria.toLowerCase().includes(cat)) return false;
+      if (st && item.status !== st) return false;
+      return true;
+    });
+  }
+
+  function updateKPIs(){
+    const list = getFilteredRecords();
+    const total = list.length;
+    const aprov = list.filter(x => x.status === 'Aprovado').length;
+    const reprov = list.filter(x => x.status === 'Reprovado').length;
+    const comite = list.filter(x => x.status === 'Decisão Comitê de Qualidade').length;
+    const aguardando = list.filter(x => x.status === 'Aguardando Análise').length;
+    const pctAprov = total ? Math.round((aprov / total) * 100) : 0;
+
+    document.getElementById('kpi-total').textContent = total;
+    document.getElementById('kpi-aprovado').textContent = aprov;
+    document.getElementById('kpi-pct-aprovado').textContent = pctAprov + '% do total filtrado';
+    document.getElementById('kpi-reprovado').textContent = reprov;
+    document.getElementById('kpi-comite').textContent = comite;
+    document.getElementById('kpi-aguardando').textContent = aguardando;
+  }
+
+  /* ==========================================================================
+     3. SOMENTE VISUALIZAÇÃO + ÚNICO BLOCO EDITÁVEL
+     ========================================================================== */
+  function setDecisionStatus(choice){
+    document.getElementById('f-status').value = choice;
+    document.querySelectorAll('.decision-btn').forEach(btn => {
+      btn.classList.toggle('is-selected', btn.dataset.choice === choice);
+    });
+    const pill = document.getElementById('decision-current-pill');
+    const temp = document.createElement('div');
+    temp.innerHTML = statusBadge(choice);
+    const nextBadge = temp.firstElementChild;
+    nextBadge.id = 'decision-current-pill';
+    pill.replaceWith(nextBadge);
+  }
+
+  function setDecisionMinimized(minimized){
+    isDecisionMinimized = !!minimized;
+    const card = document.getElementById('decision-card');
+    const btn = document.getElementById('btn-toggle-decision');
+    const icon = document.getElementById('btn-toggle-decision-icon');
+    const text = document.getElementById('btn-toggle-decision-text');
+    card.classList.toggle('is-minimized', isDecisionMinimized);
+    btn.setAttribute('aria-expanded', String(!isDecisionMinimized));
+    icon.textContent = isDecisionMinimized ? '+' : '−';
+    text.textContent = isDecisionMinimized ? 'Expandir' : 'Minimizar';
+  }
+
+  function renderReadonlySelection(rec){
+    if (!rec) {
+      document.getElementById('pc-selected-tag').textContent = 'Nenhum registro selecionado';
+      document.getElementById('ro-pc-modalidade').textContent = '—';
+      document.getElementById('ro-pc-produtor').textContent = '—';
+      document.getElementById('ro-pc-fazenda').textContent = '—';
+      document.getElementById('ro-pc-cultivar').textContent = '—';
+      document.getElementById('ro-pc-categoria').textContent = '—';
+      document.getElementById('ro-pc-campo').textContent = '—';
+      document.getElementById('ro-pc-obs').textContent = '—';
+      document.getElementById('btn-salvar-decisao').disabled = true;
+      document.getElementById('decision-target-hint').textContent = 'Clique em "Decisão
