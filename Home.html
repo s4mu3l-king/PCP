@@ -701,7 +701,7 @@
         </button>
         <div class="nav-module__flyout" role="menu">
           <div class="nav-module__flyout-title">Qualidade</div>
-          <button class="flyout-action" type="button" data-action="Lançar Resultados de Germinação e Vigor">Laudos e Germinação</button>
+          <button class="flyout-action" type="button" data-action="Laudos">Laudos</button>
           <button class="flyout-action" type="button" data-action="Liberar ou Bloquear Lotes CQ">Liberação de Lotes</button>
         </div>
       </div>
@@ -851,6 +851,9 @@
   <script>
     const SUPABASE_URL = 'https://aaklqpgiuqnhbzobzrax.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SYTSj14vVV3YcgBVh-mLow_TPPcpMhj';
+    const SECONDARY_ACTION_URL = 'https://github.com/s4mu3l-king/PCP/blob/main/Diversos/Login/Gemini_Generated_Image_zd7vgozd7vgozd7v.jpeg?raw=true';
+    const USERS_PAGE_URL = 'Usuarios.html';
+    const QUALITY_PAGE_URL = 'Qualidade.html';
 
     (function initHomePage() {
       const dateEl = document.getElementById('current-date');
@@ -928,38 +931,49 @@
         });
       }
 
+      document.querySelectorAll('.nav-module__btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const moduleEl = btn.closest('.nav-module');
+          const moduleName = moduleEl ? (moduleEl.getAttribute('data-module') || '').trim().toLowerCase() : '';
+
+          if (moduleName === 'qualidade') {
+            window.location.href = QUALITY_PAGE_URL;
+          }
+        });
+      });
+
       document.querySelectorAll('.flyout-action').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const moduleEl = btn.closest('.nav-module');
           const moduleName = moduleEl ? (moduleEl.getAttribute('data-module') || 'Módulo') : 'Módulo';
-          const actionName = btn.getAttribute('data-action') || btn.textContent.trim();
+          const actionAttr = (btn.getAttribute('data-action') || '').trim().toLowerCase();
+          const labelText = btn.textContent.trim().toLowerCase();
 
-          if (moduleName === 'Qualidade') {
-            window.location.href = 'Qualidade.html';
-            return;
-          }
-          if (actionName === 'Usuários') {
-            window.location.href = encodeURI('Usuários.html');
-            return;
-          }
-          openDrawer(moduleName, actionName);
-        });
-      });
+          const isUsersButton =
+            actionAttr === 'usuários' ||
+            actionAttr === 'usuarios' ||
+            labelText === 'usuários' ||
+            labelText === 'usuarios';
 
-      document.querySelectorAll('.nav-module__btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const moduleEl = btn.closest('.nav-module');
-          const moduleName = moduleEl ? (moduleEl.getAttribute('data-module') || 'Módulo') : 'Módulo';
-          if (moduleName === 'Qualidade') {
-            window.location.href = 'Qualidade.html';
+          if (isUsersButton) {
+            window.location.href = USERS_PAGE_URL;
             return;
           }
-          openDrawer(moduleName, 'Visão geral do módulo');
+
+          const isLaudosButton =
+            actionAttr === 'laudos' ||
+            labelText === 'laudos';
+
+          if (!isLaudosButton) {
+            window.location.href = SECONDARY_ACTION_URL;
+            return;
+          }
+
+          openDrawer(moduleName, btn.textContent.trim());
         });
       });
     })();
   </script>
-
 </body>
 </html>
