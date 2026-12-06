@@ -22,7 +22,7 @@
       --bg-image: url("https://github.com/s4mu3l-king/PCP/blob/main/Diversos/Login/Gemini_Generated_Image_7yid5p7yid5p7yid%20(1).jpeg?raw=true");
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -279,9 +279,9 @@
 <body>
 
   <header class="topbar">
-    <time id="current-date" datetime="2026-12-04">
-      <span class="topbar__day">SEXTA-FEIRA,</span>
-      <span class="topbar__date">04 DEZEMBRO 2026</span>
+    <time id="current-date" datetime="2026-12-06">
+      <span class="topbar__day">DOMINGO,</span>
+      <span class="topbar__date">06 DEZEMBRO 2026</span>
     </time>
   </header>
 
@@ -398,7 +398,7 @@
 
       async function refreshUsersFromSupabase() {
         try {
-          const res = await fetch(SUPABASE_URL + '/rest/v1/' + SUPABASE_TABLE + '?select=*', {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/' + encodeURIComponent(SUPABASE_TABLE) + '?select=*', {
             headers: {
               'apikey': SUPABASE_PUBLISHABLE_KEY,
               'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY
@@ -444,7 +444,7 @@
         }
 
         sessionStorage.setItem(KEY_S, found.id);
-        window.location.href = '/PCP/Home.html';
+        window.location.href = 'Home.html';
       });
 
       refreshUsersFromSupabase();
