@@ -358,11 +358,11 @@
     </div>
   </section>
 
-  <!-- VISÃO 1: PRÉ-COLHEITA (SOMENTE VISUALIZAÇÃO DA TABELA LAUDOS + ÚNICO ITEM EDITÁVEL: ANÁLISE E DECISÃO DE QUALIDADE) -->
+  <!-- VISÃO 1: PRÉ-COLHEITA -->
   <section id="view-pre-colheita" style="display:grid;gap:16px">
     <div class="source-banner">
       <div class="row">
-        <span class="source-pill">🗄️ Supabase · Tabela: LAUDOS (Somente Visualização)</span>
+        <span class="source-pill" id="pc-source-pill">🗄️ Supabase · Tabela: LAUDOS (Somente Visualização)</span>
         <span id="pc-sync-status" class="muted">Carregando dados da tabela LAUDOS...</span>
       </div>
       <div class="row">
@@ -696,11 +696,14 @@
       observacoes,
       status: override && override.status ? override.status : baseStatus,
       parecer: override && typeof override.parecer === 'string' ? override.parecer : parecerDb,
-      historico: override && Array.isArray(override.historico) ? override.historico : []
+      historico: override && Array.isArray(override.historico) ? override.historico : [],
+      rawRow: row
     };
   }
 
   const SupabaseLaudosService = {
+    activeTable: SUPABASE_CONFIG.table,
+
     headers(){
       return {
         'apikey': SUPABASE_CONFIG.anonKey,
@@ -710,13 +713,28 @@
       };
     },
 
-    async fetchLaudos(savedDecisions){
-      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.table)}?select=*`;
-      const res = await fetch(endpoint, {
+    async queryTable(tableName){
+      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(tableName)}?select=*`;
+      return fetch(endpoint, {
         method: 'GET',
         headers: this.headers(),
         cache: 'no-store'
       });
+    },
+
+    async fetchLaudos(savedDecisions){
+      let res = await this.queryTable(SUPABASE_CONFIG.table);
+
+      // Fallback automático caso a tabela tenha sido criada em minúsculo ("laudos")
+      if (!res.ok && res.status === 404 && SUPABASE_CONFIG.table !== 'laudos') {
+        const retry = await this.queryTable('laudos');
+        if (retry.ok) {
+          res = retry;
+          this.activeTable = 'laudos';
+        }
+      } else if (res.ok) {
+        this.activeTable = SUPABASE_CONFIG.table;
+      }
 
       if (!res.ok) {
         const errText = await res.text();
@@ -728,6 +746,10 @@
         throw new Error('Resposta inesperada da tabela LAUDOS.');
       }
 
+      if (rows.length > 0) {
+        console.info('[Supabase LAUDOS] Colunas recebidas no 1º registro:', Object.keys(rows[0]));
+      }
+
       return rows.map((row, idx) => normalizeSupabaseRow(row, idx, savedDecisions));
     },
 
@@ -737,7 +759,7 @@
       }
 
       const pkFilter = `${encodeURIComponent(SUPABASE_CONFIG.pkColumn)}=eq.${encodeURIComponent(String(rec.dbId))}`;
-      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.table)}?${pkFilter}`;
+      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(this.activeTable)}?${pkFilter}`;
 
       const body = {
         status: payload.status,
@@ -774,7 +796,7 @@
     el.className = 'toast ' + type;
     el.style.display = 'block';
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 4500);
+    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
   }
 
   function statusBadge(status){
@@ -866,4 +888,345 @@
       document.getElementById('ro-pc-campo').textContent = '—';
       document.getElementById('ro-pc-obs').textContent = '—';
       document.getElementById('btn-salvar-decisao').disabled = true;
-      document.getElementById('decision-target-hint').textContent = 'Clique em "Decisão
+      document.getElementById('decision-target-hint').textContent = 'Clique em "Decisão" em um registro da tabela para editar.';
+      setDecisionStatus('Aguardando Análise');
+      document.getElementById('f-parecer').value = '';
+      document.getElementById('f-comentario-hist').value = '';
+      return;
+    }
+
+    document.getElementById('pc-selected-tag').textContent = `Registro #${rec.refLabel} · ${rec.produtor || 'Sem produtor'}`;
+    document.getElementById('ro-pc-modalidade').textContent = rec.modalidade || '—';
+    document.getElementById('ro-pc-produtor').textContent = rec.produtor || '—';
+    document.getElementById('ro-pc-fazenda').textContent = rec.fazenda || '—';
+    document.getElementById('ro-pc-cultivar').textContent = rec.cultivar || '—';
+    document.getElementById('ro-pc-categoria').textContent = rec.categoria || '—';
+    document.getElementById('ro-pc-campo').textContent = rec.campo || '—';
+    document.getElementById('ro-pc-obs').textContent = rec.observacoes || '—';
+
+    setDecisionStatus(rec.status || 'Aguardando Análise');
+    document.getElementById('f-parecer').value = rec.parecer || '';
+    document.getElementById('f-comentario-hist').value = '';
+    document.getElementById('btn-salvar-decisao').disabled = false;
+    document.getElementById('decision-target-hint').textContent = `Editando decisão do registro #${rec.refLabel} (${rec.cultivar || 'Sem cultivar'}).`;
+  }
+
+  function selectRecord(recordKey, expandAndScroll){
+    const rec = allRecords.find(r => r.recordKey === recordKey);
+    if (!rec) return;
+    selectedRecordKey = rec.recordKey;
+    renderReadonlySelection(rec);
+    renderPreColheitaTable();
+
+    if (expandAndScroll) {
+      setDecisionMinimized(false);
+      document.getElementById('decision-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  /* ==========================================================================
+     4. RENDERIZAÇÃO DAS TABELAS E MODAL
+     ========================================================================== */
+  function renderPreColheitaTable(){
+    const tbody = document.getElementById('tbody-pre-colheita');
+    const list = getFilteredRecords();
+    document.getElementById('pc-filtered-count').textContent = `${list.length} registro(s) exibido(s)`;
+
+    if (!isLoaded) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--muted)">Carregando registros da tabela LAUDOS...</td></tr>';
+      return;
+    }
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--muted)">Nenhum registro encontrado para os filtros aplicados (ou tabela sem permissão de leitura RLS).</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(rec => {
+      const isSelected = rec.recordKey === selectedRecordKey;
+      const trClasses = [rowClass(rec.status), isSelected ? 'is-active-row' : ''].filter(Boolean).join(' ');
+      return `
+        <tr class="${trClasses}" data-key="${esc(rec.recordKey)}">
+          <td><strong>#${esc(rec.refLabel)}</strong></td>
+          <td>${statusBadge(rec.status)}</td>
+          <td>${esc(rec.modalidade || '—')}</td>
+          <td>${esc(rec.produtor || '—')}</td>
+          <td>${esc(rec.fazenda || '—')}</td>
+          <td>${esc(rec.cultivar || '—')}</td>
+          <td>${esc(rec.categoria || '—')}</td>
+          <td>${esc(rec.campo || '—')}</td>
+          <td>${esc(rec.observacoes || '—')}</td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="sec row-action-btn" data-act="decide" data-key="${esc(rec.recordKey)}">Decisão</button>
+              <button type="button" class="ghost row-action-btn" data-act="details" data-key="${esc(rec.recordKey)}">Detalhes</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderReadonlyTabTable(tbodyId, countBadgeId, filterFn){
+    const tbody = document.getElementById(tbodyId);
+    const badge = document.getElementById(countBadgeId);
+    const list = filterFn ? allRecords.filter(filterFn) : allRecords;
+    badge.textContent = `${list.length} registro(s)`;
+
+    if (!isLoaded) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">Carregando registros...</td></tr>';
+      return;
+    }
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">Nenhum registro encontrado nesta visualização.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(rec => `
+      <tr class="${rowClass(rec.status)}">
+        <td><strong>#${esc(rec.refLabel)}</strong></td>
+        <td>${statusBadge(rec.status)}</td>
+        <td>${esc(rec.modalidade || '—')}</td>
+        <td>${esc(rec.produtor || '—')}</td>
+        <td>${esc(rec.fazenda || '—')}</td>
+        <td>${esc(rec.cultivar || '—')}</td>
+        <td>${esc(rec.categoria || '—')}</td>
+        <td>${esc(rec.campo || '—')}</td>
+        <td>${esc(rec.observacoes || '—')}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAll(){
+    updateKPIs();
+    renderPreColheitaTable();
+
+    renderReadonlyTabTable('tbody-pre-lote', 'pl-ro-count', r => {
+      const m = r.modalidade.toLowerCase();
+      return !m || m.includes('pré-lote') || m.includes('pre-lote') || m.includes('pre lote');
+    });
+
+    renderReadonlyTabTable('tbody-lotes', 'lt-ro-count', r => {
+      const m = r.modalidade.toLowerCase();
+      return !m || (m.includes('lote') && !m.includes('pré-lote') && !m.includes('pre-lote'));
+    });
+
+    if (selectedRecordKey) {
+      const current = allRecords.find(r => r.recordKey === selectedRecordKey);
+      renderReadonlySelection(current || null);
+    }
+  }
+
+  function openDetailsModal(recordKey){
+    const rec = allRecords.find(r => r.recordKey === recordKey);
+    if (!rec) return;
+
+    document.getElementById('modal-title').textContent = `Detalhes do Registro #${rec.refLabel}`;
+    const histHtml = rec.historico && rec.historico.length
+      ? rec.historico.map(h => `
+          <div class="hist-item">
+            <div class="between">
+              <strong>${esc(h.status)}</strong>
+              <span class="muted">${fmtDateTime(h.at)}</span>
+            </div>
+            <div>${esc(h.comentario || 'Sem comentário registrado.')}</div>
+          </div>
+        `).join('')
+      : '<div class="muted">Nenhum histórico registrado localmente para este laudo.</div>';
+
+    document.getElementById('modal-body').innerHTML = `
+      <div class="grid3">
+        <div><label>Status Atual</label><div>${statusBadge(rec.status)}</div></div>
+        <div><label>Modalidade</label><div class="readonly-box">${esc(rec.modalidade || '—')}</div></div>
+        <div><label>Campo</label><div class="readonly-box">${esc(rec.campo || '—')}</div></div>
+        <div><label>Nome do Produtor</label><div class="readonly-box">${esc(rec.produtor || '—')}</div></div>
+        <div><label>Fazenda</label><div class="readonly-box">${esc(rec.fazenda || '—')}</div></div>
+        <div><label>Cultivar / Categoria</label><div class="readonly-box">${esc(rec.cultivar || '—')} · ${esc(rec.categoria || '—')}</div></div>
+      </div>
+      <div>
+        <label>Observações Gerais</label>
+        <div class="readonly-box">${esc(rec.observacoes || '—')}</div>
+      </div>
+      <div>
+        <label>Parecer Técnico</label>
+        <div class="readonly-box">${esc(rec.parecer || 'Nenhum parecer técnico registrado.')}</div>
+      </div>
+      <div>
+        <label>Histórico de Decisões</label>
+        <div class="hist-list">${histHtml}</div>
+      </div>
+    `;
+    document.getElementById('detail-modal').classList.add('open');
+  }
+
+  /* ==========================================================================
+     5. CARREGAMENTO SUPABASE & SALVAMENTO DE DECISÃO
+     ========================================================================== */
+  async function loadLaudosFromSupabase(notify){
+    const syncEl = document.getElementById('pc-sync-status');
+    syncEl.textContent = 'Sincronizando com Supabase...';
+    try {
+      const records = await SupabaseLaudosService.fetchLaudos(savedDecisions);
+      allRecords = records;
+      isLoaded = true;
+      document.getElementById('pc-source-pill').textContent = `🗄️ Supabase · Tabela: ${SupabaseLaudosService.activeTable} (Somente Visualização)`;
+      syncEl.textContent = `Sincronizado (${records.length} registros) às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      renderAll();
+      if (notify) {
+        showToast(`Tabela ${SupabaseLaudosService.activeTable} atualizada: ${records.length} registro(s) carregado(s).`, 'ok');
+      }
+    } catch (err) {
+      console.error('[Erro Supabase LAUDOS]', err);
+      isLoaded = true;
+      allRecords = [];
+      syncEl.textContent = `Erro na consulta: ${err.message}`;
+      renderAll();
+      showToast(`Erro ao carregar dados do Supabase: ${err.message}`, 'err');
+    }
+  }
+
+  async function handleSaveDecision(){
+    if (!selectedRecordKey) {
+      showToast('Selecione um registro na tabela antes de salvar a decisão.', 'err');
+      return;
+    }
+    const rec = allRecords.find(r => r.recordKey === selectedRecordKey);
+    if (!rec) return;
+
+    const newStatus = document.getElementById('f-status').value;
+    const parecer = document.getElementById('f-parecer').value.trim();
+    const comentario = document.getElementById('f-comentario-hist').value.trim();
+
+    const entry = {
+      status: newStatus,
+      comentario: comentario || `Status alterado para ${newStatus}.`,
+      at: nowIso()
+    };
+
+    rec.status = newStatus;
+    rec.parecer = parecer;
+    rec.historico = [entry, ...(rec.historico || [])];
+
+    savedDecisions[rec.recordKey] = {
+      status: rec.status,
+      parecer: rec.parecer,
+      historico: rec.historico
+    };
+    saveDecisionsMap(savedDecisions);
+
+    const btnSave = document.getElementById('btn-salvar-decisao');
+    btnSave.disabled = true;
+    btnSave.textContent = 'Salvando...';
+
+    try {
+      const result = await SupabaseLaudosService.updateDecision(rec, { status: newStatus, parecer });
+      if (result.synced) {
+        showToast(`Decisão "${newStatus}" salva no Supabase para o registro #${rec.refLabel}.`, 'ok');
+      } else {
+        showToast(`Decisão salva localmente (${result.reason})`, 'ok');
+      }
+    } catch (err) {
+      console.warn('[PATCH Supabase]', err);
+      showToast(`Decisão salva localmente, mas o Supabase recusou o PATCH: ${err.message}`, 'err');
+    } finally {
+      btnSave.disabled = false;
+      btnSave.textContent = 'Salvar Decisão de Qualidade';
+      document.getElementById('f-comentario-hist').value = '';
+      renderAll();
+    }
+  }
+
+  function exportFilteredToExcelCsv(){
+    const list = getFilteredRecords();
+    if (!list.length) {
+      showToast('Não há registros exibidos para exportar.', 'err');
+      return;
+    }
+    const headers = ['ID / Ref.', 'Status', 'Modalidade', 'Nome do Produtor', 'Fazenda', 'Cultivar', 'Categoria a Produzir', 'Campo', 'Observações Gerais', 'Parecer Técnico'];
+    const lines = [
+      headers.join(';'),
+      ...list.map(r => [
+        r.refLabel, r.status, r.modalidade, r.produtor, r.fazenda,
+        r.cultivar, r.categoria, r.campo, r.observacoes, r.parecer
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))
+    ];
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `laudos_qualidade_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ==========================================================================
+     6. EVENTOS DE INTERFACE E INICIALIZAÇÃO
+     ========================================================================== */
+  document.querySelectorAll('.nav-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('view-pre-colheita').style.display = activeTab === 'pre-colheita' ? 'grid' : 'none';
+      document.getElementById('view-pre-lote').style.display = activeTab === 'pre-lote' ? 'grid' : 'none';
+      document.getElementById('view-lotes').style.display = activeTab === 'lotes' ? 'grid' : 'none';
+    });
+  });
+
+  document.querySelectorAll('.decision-btn').forEach(btn => {
+    btn.addEventListener('click', () => setDecisionStatus(btn.dataset.choice));
+  });
+
+  document.getElementById('btn-toggle-decision').addEventListener('click', () => {
+    setDecisionMinimized(!isDecisionMinimized);
+  });
+
+  document.getElementById('btn-salvar-decisao').addEventListener('click', handleSaveDecision);
+  document.getElementById('btn-pc-reload').addEventListener('click', () => loadLaudosFromSupabase(true));
+  document.getElementById('btn-pc-export-excel').addEventListener('click', exportFilteredToExcelCsv);
+
+  document.getElementById('btn-pc-clear-filters').addEventListener('click', () => {
+    ['pc-flt-modalidade', 'pc-flt-produtor', 'pc-flt-fazenda', 'pc-flt-cultivar', 'pc-flt-categoria', 'pc-flt-status']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    renderAll();
+  });
+
+  ['pc-flt-modalidade', 'pc-flt-produtor', 'pc-flt-fazenda', 'pc-flt-cultivar', 'pc-flt-categoria', 'pc-flt-status']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', renderAll);
+      el.addEventListener('change', renderAll);
+    });
+
+  document.getElementById('tbody-pre-colheita').addEventListener('click', e => {
+    const actionBtn = e.target.closest('button[data-act]');
+    if (actionBtn) {
+      const key = actionBtn.dataset.key;
+      if (actionBtn.dataset.act === 'decide') {
+        selectRecord(key, true);
+      } else if (actionBtn.dataset.act === 'details') {
+        openDetailsModal(key);
+      }
+      return;
+    }
+    const row = e.target.closest('tr[data-key]');
+    if (row) {
+      selectRecord(row.dataset.key, false);
+    }
+  });
+
+  document.getElementById('btn-close-modal').addEventListener('click', () => {
+    document.getElementById('detail-modal').classList.remove('open');
+  });
+  document.getElementById('detail-modal').addEventListener('click', e => {
+    if (e.target.id === 'detail-modal') {
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+  });
+
+  // Inicializa carregando os dados do Supabase
+  loadLaudosFromSupabase(false);
+})();
+</script>
+</body>
+</html>
