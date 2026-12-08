@@ -450,6 +450,7 @@
     font-weight:800;
     color:var(--primary-dark);
   }
+  tbody tr{cursor:pointer}
   tbody tr:hover td{filter:brightness(.982)}
 
   .count-badge{
@@ -1142,12 +1143,15 @@
     };
 
     const baseStatus = resolveLaudoStatus(statusRaw, ckRaw);
-    const recordKey = String(dbId ?? (Number.isFinite(seqNum) && seqNum > 0 ? `seq_${seqNum}` : `row_${index + 1}`));
+    const hasValidDbId = dbId !== undefined && dbId !== null && String(dbId).trim() !== '';
+    const recordKey = hasValidDbId
+      ? String(dbId).trim()
+      : (Number.isFinite(seqNum) && seqNum > 0 ? `seq_${seqNum}` : `row_${index + 1}`);
     const override = savedDecisions[recordKey];
 
     return {
       recordKey,
-      dbId,
+      dbId: hasValidDbId ? dbId : null,
       rowNumber: index + 1,
       refLabel,
       rawRow: row,
@@ -1267,7 +1271,6 @@
       const filter = `${encodeURIComponent(pkCol)}=eq.${encodeURIComponent(String(pkVal))}`;
       const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(this.activeTable)}?${filter}`;
 
-      // Mapeia apenas colunas que realmente existem na tabela LAUDOS (evita erro 400 por coluna inexistente)
       const statusCol = resolveActualColumnName(raw, ['Status', 'status', 'decisao_qualidade']);
       const dataStatusCol = resolveActualColumnName(raw, ['Data Status', 'Data status', 'data_status', 'datastatus']);
       const parecerCol = resolveActualColumnName(raw, ['Parecer Técnico', 'parecer_tecnico', 'parecer', 'Parecer']);
@@ -1479,13 +1482,23 @@
     document.getElementById('f-parecer').value = rec.parecer || '';
     document.getElementById('f-comentario-hist').value = '';
     document.getElementById('btn-salvar-decisao').disabled = false;
-    document.getElementById('decision-target-hint').textContent = `Amostra: ${rec.seqAmostraLabel || rec.seqAmostra}`;
+    document.getElementById('decision-target-hint').textContent = `Amostra: ${rec.seqAmostraLabel || rec.seqAmostra} (Chave: ${rec.recordKey})`;
+  }
+
+  function getActiveRowKeyFromDom(){
+    const activeTr = document.querySelector('#tbody-pre-colheita tr.is-active-row[data-key]');
+    return activeTr ? activeTr.dataset.key : null;
   }
 
   function selectRecord(recordKey, expandAndScroll){
-    const rec = allRecords.find(r => r.recordKey === recordKey);
-    if (!rec) return;
-    selectedRecordKey = rec.recordKey;
+    const keyStr = String(recordKey ?? '');
+    const rec = allRecords.find(r => String(r.recordKey) === keyStr)
+             || allRecords.find(r => String(r.seqAmostra) === keyStr);
+    if (!rec) {
+      console.warn('[Seleção não encontrada]', { recordKey, totalRecords: allRecords.length });
+      return;
+    }
+    selectedRecordKey = String(rec.recordKey);
     setLaudoMinimized(false);
     renderReadonlySelection(rec);
     renderPreColheitaTable();
@@ -1512,8 +1525,8 @@
     }
 
     tbody.innerHTML = list.map(rec => {
-      const isSelected = rec.recordKey === selectedRecordKey;
-      const isJustSaved = rec.recordKey === lastSavedRecordKey;
+      const isSelected = String(rec.recordKey) === String(selectedRecordKey);
+      const isJustSaved = String(rec.recordKey) === String(lastSavedRecordKey);
       const trClasses = [
         rowClass(rec.status),
         isSelected ? 'is-active-row' : '',
@@ -1600,13 +1613,15 @@
     renderReadonlyTabTable('tbody-lotes', 'lt-ro-count');
 
     if (selectedRecordKey) {
-      const current = allRecords.find(r => r.recordKey === selectedRecordKey);
+      const current = allRecords.find(r => String(r.recordKey) === String(selectedRecordKey));
       renderReadonlySelection(current || null);
     }
   }
 
   function openDetailsModal(recordKey){
-    const rec = allRecords.find(r => r.recordKey === recordKey);
+    const keyStr = String(recordKey ?? '');
+    const rec = allRecords.find(r => String(r.recordKey) === keyStr)
+             || allRecords.find(r => String(r.seqAmostra) === keyStr);
     if (!rec) return;
 
     const hl = rec.destaque || {};
@@ -1767,12 +1782,17 @@
   }
 
   async function handleSaveDecision(){
-    if (!selectedRecordKey) {
+    const effectiveKey = selectedRecordKey || getActiveRowKeyFromDom();
+    if (!effectiveKey) {
       showToast('Selecione um registro na tabela antes de salvar.', 'err');
       return;
     }
-    const rec = allRecords.find(r => r.recordKey === selectedRecordKey);
-    if (!rec) return;
+    selectedRecordKey = String(effectiveKey);
+    const rec = allRecords.find(r => String(r.recordKey) === selectedRecordKey);
+    if (!rec) {
+      showToast('Registro selecionado não encontrado na lista atual. Clique em Atualizar e tente novamente.', 'err');
+      return;
+    }
 
     const newStatus = document.getElementById('f-status').value;
     const dataStatus = nowIso();
