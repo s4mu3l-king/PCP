@@ -956,7 +956,497 @@
   const DECISIONS_STORAGE_KEY = 'pcp_precolheita_supabase_decisoes_v1';
 
   const nowIso = () => new Date().toISOString();
-  const fmtDateTime
+  const fmtDateTime = (val) => {
+    if (!val) return '—';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return String(val);
+    return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  };
+
+  const state = {
+    rows: [],
+    filtered: [],
+    selectedId: null,
+    decisions: loadLocalDecisions(),
+    activeTab: 'pre-colheita'
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function showFeedback(msg, type = 'ok') {
+    const el = $('feedback');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `toast ${type}`;
+    el.style.display = 'block';
+    clearTimeout(showFeedback._t);
+    showFeedback._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
+  }
+
+  function loadLocalDecisions() {
+    try {
+      return JSON.parse(localStorage.getItem(DECISIONS_STORAGE_KEY) || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveLocalDecisions() {
+    try {
+      localStorage.setItem(DECISIONS_STORAGE_KEY, JSON.stringify(state.decisions));
+    } catch (_) {}
+  }
+
+  function toNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(String(v).replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function fmtVal(v) {
+    if (v === null || v === undefined || String(v).trim() === '') return '—';
+    return String(v);
+  }
+
+  function getRowKey(row) {
+    return String(row[SUPABASE_CONFIG.pkColumn] ?? row.id ?? row.ID ?? row.uuid ?? '');
+  }
+
+  function normalizeRow(raw) {
+    const key = getRowKey(raw);
+    const localDec = state.decisions[key] || {};
+    const vc1 = toNum(raw.VC1);
+    const vc2 = toNum(raw.VC2);
+    const vc1vc2 = (vc1 !== null || vc2 !== null) ? ((vc1 || 0) + (vc2 || 0)) : null;
+
+    const status = raw.STATUS_QUALIDADE || raw.status_qualidade || raw.STATUS || raw.status || localDec.status || 'Aguardando Análise';
+    const dataStatus = raw.DATA_STATUS || raw.data_status || localDec.dataStatus || raw.updated_at || raw.created_at || '';
+    const comentario = raw.COMENTARIO_QUALIDADE || raw.comentario_qualidade || localDec.comentario || '';
+    const parecer = raw.PARECER_TECNICO || raw.parecer_tecnico || localDec.parecer || '';
+
+    return {
+      ...raw,
+      _key: key,
+      _seq: toNum(raw[SUPABASE_CONFIG.seqColumn] ?? raw.SEQ_AMOSTRA ?? raw.seq_amostra),
+      _vc1_vc2: vc1vc2,
+      _status: status,
+      _dataStatus: dataStatus,
+      _comentario: comentario,
+      _parecer: parecer,
+      _historico: Array.isArray(localDec.historico) ? localDec.historico : []
+    };
+  }
+
+  function statusBadgeHtml(status) {
+    const s = String(status || 'Aguardando Análise');
+    if (s.toLowerCase().includes('aprov')) return `<span class="status-badge st-aprovado">✅ ${s}</span>`;
+    if (s.toLowerCase().includes('reprov')) return `<span class="status-badge st-reprovado">❌ ${s}</span>`;
+    if (s.toLowerCase().includes('comit')) return `<span class="status-badge st-comite">⚠️ ${s}</span>`;
+    return `<span class="status-badge st-aguardando">⏳ ${s}</span>`;
+  }
+
+  function statusRowClass(status) {
+    const s = String(status || '').toLowerCase();
+    if (s.includes('aprov')) return 'row-aprovado';
+    if (s.includes('reprov')) return 'row-reprovado';
+    if (s.includes('comit')) return 'row-comite';
+    return 'row-aguardando';
+  }
+
+  async function fetchLaudosFromSupabase() {
+    const syncEl = $('pc-sync-status');
+    if (syncEl) syncEl.textContent = `A consultar ${SUPABASE_CONFIG.table} no Supabase...`;
+
+    const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.table)}?select=*&limit=2000`;
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        Accept: 'application/json'
+      }
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`);
+    }
+
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : [];
+
+    // Mantém amostras válidas (SEQ_AMOSTRA > 1 quando existente)
+    const valid = list.filter((r) => {
+      const seq = toNum(r[SUPABASE_CONFIG.seqColumn] ?? r.SEQ_AMOSTRA ?? r.seq_amostra);
+      return seq === null ? true : seq > 1;
+    }).map(normalizeRow);
+
+    state.rows = valid;
+    if ($('pc-last-data-status')) {
+      $('pc-last-data-status').textContent = `Sincronizado às ${new Date().toLocaleTimeString('pt-BR')}`;
+    }
+    if (syncEl) {
+      syncEl.textContent = `Ligado ao Supabase (${SUPABASE_CONFIG.table}) · ${valid.length} laudos carregados`;
+    }
+
+    updateKpis();
+    applyFilters();
+    renderSecondaryTables();
+
+    if (valid.length > 0 && !state.selectedId) {
+      selectRow(valid[0]._key, false);
+    } else if (state.selectedId) {
+      const found = state.rows.find((r) => r._key === state.selectedId);
+      if (found) renderSelectedLaudo(found);
+    }
+  }
+
+  function updateKpis() {
+    const total = state.rows.length;
+    const aprov = state.rows.filter((r) => r._status.toLowerCase().includes('aprov')).length;
+    const reprov = state.rows.filter((r) => r._status.toLowerCase().includes('reprov')).length;
+    const comite = state.rows.filter((r) => r._status.toLowerCase().includes('comit')).length;
+    const aguard = total - aprov - reprov - comite;
+    const pct = total > 0 ? ((aprov / total) * 100).toFixed(1).replace('.', ',') : '0';
+
+    $('kpi-total').textContent = String(total);
+    $('kpi-pct-aprovado').textContent = `${pct}% aprovados`;
+    $('kpi-aprovado').textContent = String(aprov);
+    $('kpi-reprovado').textContent = String(reprov);
+    $('kpi-comite-aguardando').textContent = String(comite + aguard);
+    $('kpi-detalhe-ca').textContent = `Comitê: ${comite} · Aguardando: ${aguard}`;
+  }
+
+  function applyFilters() {
+    const fMod = ($('pc-flt-modalidade')?.value || '').trim().toLowerCase();
+    const fProd = ($('pc-flt-produtor')?.value || '').trim().toLowerCase();
+    const fFaz = ($('pc-flt-fazenda')?.value || '').trim().toLowerCase();
+    const fCult = ($('pc-flt-cultivar')?.value || '').trim().toLowerCase();
+    const fCat = ($('pc-flt-categoria')?.value || '').trim().toLowerCase();
+    const fSt = ($('pc-flt-status')?.value || '').trim();
+
+    state.filtered = state.rows.filter((r) => {
+      const mod = String(r.MODALIDADE || r.modalidade || '').toLowerCase();
+      const prod = String(r.NOME_PRODUTOR || r.PRODUTOR || r.produtor || '').toLowerCase();
+      const faz = String(r.FAZENDA || r.fazenda || '').toLowerCase();
+      const cult = String(r.CULTIVAR || r.cultivar || '').toLowerCase();
+      const cat = String(r.CATEGORIA || r.CATEGORIA_PRODUZIR || r.categoria || '').toLowerCase();
+
+      if (fMod && !mod.includes(fMod)) return false;
+      if (fProd && !prod.includes(fProd)) return false;
+      if (fFaz && !faz.includes(fFaz)) return false;
+      if (fCult && !cult.includes(fCult)) return false;
+      if (fCat && !cat.includes(fCat)) return false;
+      if (fSt && r._status !== fSt) return false;
+      return true;
+    });
+
+    $('pc-filtered-count').textContent = `${state.filtered.length} registros exibidos`;
+    renderMainTable();
+  }
+
+  function renderSelectedLaudo(row) {
+    if (!row) return;
+    $('pc-selected-tag').textContent = `Amostra #${fmtVal(row._seq ?? row._key)}`;
+
+    $('ro-pc-modalidade').textContent = fmtVal(row.MODALIDADE ?? row.modalidade);
+    $('ro-pc-produtor').textContent = fmtVal(row.NOME_PRODUTOR ?? row.PRODUTOR ?? row.produtor);
+    $('ro-pc-fazenda').textContent = fmtVal(row.FAZENDA ?? row.fazenda);
+    $('ro-pc-cultivar').textContent = fmtVal(row.CULTIVAR ?? row.cultivar);
+    $('ro-pc-categoria').textContent = fmtVal(row.CATEGORIA ?? row.CATEGORIA_PRODUZIR ?? row.categoria);
+    $('ro-pc-campo').textContent = fmtVal(row.CAMPO ?? row.campo);
+
+    $('hl-umidade').textContent = fmtVal(row.UMIDADE_AMOSTRA ?? row.umidade_amostra);
+    $('hl-mp').textContent = fmtVal(row.MP ?? row.mp);
+    $('hl-se').textContent = fmtVal(row.SE ?? row.se);
+    $('hl-obs-tz').textContent = fmtVal(row.OBS_TZ ?? row.obs_tz);
+
+    $('hl-vig').textContent = fmtVal(row.VIG ?? row.vig);
+    $('hl-viab').textContent = fmtVal(row.VIAB ?? row.viab);
+
+    $('dt-dm45').textContent = fmtVal(row.DM45);
+    $('dt-dm68').textContent = fmtVal(row.DM68);
+    $('dt-dm18').textContent = fmtVal(row.DM18);
+
+    $('dt-du45').textContent = fmtVal(row.DU45);
+    $('dt-du68').textContent = fmtVal(row.DU68);
+    $('dt-du18').textContent = fmtVal(row.DU18);
+
+    $('dt-dp45').textContent = fmtVal(row.DP45);
+    $('dt-dp68').textContent = fmtVal(row.DP68);
+    $('dt-dp18').textContent = fmtVal(row.DP18);
+
+    $('dt-se45').textContent = fmtVal(row.SE45);
+    $('dt-se68').textContent = fmtVal(row.SE68);
+    $('dt-se18').textContent = fmtVal(row.SE18);
+
+    $('dt-sa45').textContent = fmtVal(row.SA45);
+    $('dt-sa68').textContent = fmtVal(row.SA68);
+    $('dt-sa18').textContent = fmtVal(row.SA18);
+
+    $('dt-vc1').textContent = fmtVal(row.VC1);
+    $('dt-vc2').textContent = fmtVal(row.VC2);
+    $('dt-vc3').textContent = fmtVal(row.VC3);
+    $('dt-vc3r').textContent = fmtVal(row.VC3R);
+    $('dt-vc1_vc2').textContent = row._vc1_vc2 !== null ? String(row._vc1_vc2) : '—';
+
+    setDecisionChoice(row._status);
+    $('f-comentario-hist').value = row._comentario || '';
+    $('f-parecer').value = row._parecer || '';
+    $('btn-salvar-decisao').disabled = false;
+    $('decision-target-hint').textContent = `A editar amostra #${fmtVal(row._seq ?? row._key)} (${fmtVal(row.CULTIVAR ?? row.cultivar)})`;
+  }
+
+  function setDecisionChoice(choice) {
+    $('f-status').value = choice;
+    document.querySelectorAll('.decision-btn').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.choice === choice);
+    });
+    const pill = $('decision-current-pill');
+    if (pill) {
+      pill.outerHTML = statusBadgeHtml(choice).replace('class="status-badge', 'id="decision-current-pill" class="status-badge');
+    }
+  }
+
+  function selectRow(key, scrollToForm = false) {
+    state.selectedId = key;
+    const row = state.rows.find((r) => r._key === key);
+    if (row) renderSelectedLaudo(row);
+    renderMainTable();
+    if (scrollToForm) {
+      $('laudo-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function renderRowCells(row, actionHtml) {
+    return `
+      <td>${fmtVal(row._key)}</td>
+      <td>${fmtVal(row._seq)}</td>
+      <td>${statusBadgeHtml(row._status)}</td>
+      <td>${fmtDateTime(row._dataStatus)}</td>
+      <td>${fmtVal(row.MODALIDADE ?? row.modalidade)}</td>
+      <td>${fmtVal(row.NOME_PRODUTOR ?? row.PRODUTOR ?? row.produtor)}</td>
+      <td>${fmtVal(row.FAZENDA ?? row.fazenda)}</td>
+      <td>${fmtVal(row.CULTIVAR ?? row.cultivar)}</td>
+      <td>${fmtVal(row.CATEGORIA ?? row.CATEGORIA_PRODUZIR ?? row.categoria)}</td>
+      <td>${fmtVal(row.CAMPO ?? row.campo)}</td>
+      <td class="td-hl">${fmtVal(row.UMIDADE_AMOSTRA)}</td>
+      <td class="td-hl">${fmtVal(row.MP)}</td>
+      <td class="td-hl">${fmtVal(row.VIG)}</td>
+      <td class="td-hl">${fmtVal(row.VIAB)}</td>
+      <td class="td-hl">${fmtVal(row.SE)}</td>
+      <td class="td-hl td-obs">${fmtVal(row.OBS_TZ)}</td>
+      <td>${actionHtml}</td>
+    `;
+  }
+
+  function renderMainTable() {
+    const tbody = $('tbody-pre-colheita');
+    if (!tbody) return;
+
+    if (!state.filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="17" class="muted" style="text-align:center;padding:16px">Nenhum registo encontrado.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = state.filtered.map((row) => {
+      const isActive = row._key === state.selectedId ? 'is-active-row' : '';
+      const actions = `
+        <div class="row-actions">
+          <button type="button" class="sec row-action-btn" data-act="decisao" data-key="${row._key}">Decisão</button>
+          <button type="button" class="ghost row-action-btn" data-act="detalhes" data-key="${row._key}">Detalhes</button>
+        </div>
+      `;
+      return `<tr class="${statusRowClass(row._status)} ${isActive}" data-key="${row._key}">${renderRowCells(row, actions)}</tr>`;
+    }).join('');
+  }
+
+  function renderSecondaryTables() {
+    const preLoteRows = state.rows.filter((r) => String(r.ETAPA || r.etapa || '').toUpperCase().includes('LOTE') && !String(r.ETAPA || r.etapa || '').toUpperCase().includes('PRE'));
+    const lotesRows = state.rows.filter((r) => String(r.ETAPA || r.etapa || '').toUpperCase().includes('PRE_LOTE') || String(r.ETAPA || r.etapa || '').toUpperCase().includes('PRÉ-LOTE'));
+
+    const sourcePL = preLoteRows.length ? preLoteRows : state.rows;
+    const sourceLT = lotesRows.length ? lotesRows : state.rows;
+
+    $('pl-ro-count').textContent = `${sourcePL.length} registros`;
+    $('lt-ro-count').textContent = `${sourceLT.length} registros`;
+
+    $('tbody-pre-lote').innerHTML = sourcePL.map((row) => {
+      const btn = `<button type="button" class="ghost row-action-btn" data-act="detalhes" data-key="${row._key}">Detalhes</button>`;
+      return `<tr class="${statusRowClass(row._status)}" data-key="${row._key}">${renderRowCells(row, btn)}</tr>`;
+    }).join('');
+
+    $('tbody-lotes').innerHTML = sourceLT.map((row) => {
+      const btn = `<button type="button" class="ghost row-action-btn" data-act="detalhes" data-key="${row._key}">Detalhes</button>`;
+      return `<tr class="${statusRowClass(row._status)}" data-key="${row._key}">${renderRowCells(row, btn)}</tr>`;
+    }).join('');
+  }
+
+  function openDetailModal(key) {
+    const row = state.rows.find((r) => r._key === key);
+    if (!row) return;
+    $('modal-title').textContent = `Detalhes do Laudo · Amostra #${fmtVal(row._seq ?? row._key)}`;
+    const entries = Object.entries(row).filter(([k]) => !k.startsWith('_'));
+    $('modal-body').innerHTML = `
+      <div class="grid-responsive">
+        ${entries.map(([k, v]) => `
+          <div>
+            <label>${k}</label>
+            <div class="readonly-box" title="${fmtVal(v)}">${fmtVal(v)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    $('detail-modal').classList.add('open');
+  }
+
+  async function saveDecision() {
+    if (!state.selectedId) return;
+    const row = state.rows.find((r) => r._key === state.selectedId);
+    if (!row) return;
+
+    const status = $('f-status').value || 'Aguardando Análise';
+    const comentario = $('f-comentario-hist').value.trim();
+    const parecer = $('f-parecer').value.trim();
+    const ts = nowIso();
+
+    const prev = state.decisions[row._key] || { historico: [] };
+    const historico = [{ status, comentario, parecer, data: ts }, ...(prev.historico || [])];
+
+    state.decisions[row._key] = { status, comentario, parecer, dataStatus: ts, historico };
+    saveLocalDecisions();
+
+    // Tenta atualizar no Supabase caso existam estas colunas na tabela LAUDOS
+    const payload = {
+      STATUS_QUALIDADE: status,
+      DATA_STATUS: ts,
+      COMENTARIO_QUALIDADE: comentario,
+      PARECER_TECNICO: parecer
+    };
+
+    try {
+      const pkVal = encodeURIComponent(row[SUPABASE_CONFIG.pkColumn] ?? row._key);
+      const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.table)}?${encodeURIComponent(SUPABASE_CONFIG.pkColumn)}=eq.${pkVal}`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_CONFIG.anonKey,
+          Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        console.warn('PATCH Supabase aviso:', res.status, txt);
+        showFeedback(`Decisão "${status}" guardada localmente (verifique colunas na tabela LAUDOS: ${res.status}).`, 'err');
+      } else {
+        showFeedback(`Decisão "${status}" gravada no Supabase com sucesso!`, 'ok');
+      }
+    } catch (err) {
+      showFeedback(`Sem rede/CORS com Supabase (${err.message}). Guardado localmente.`, 'err');
+    }
+
+    row._status = status;
+    row._dataStatus = ts;
+    row._comentario = comentario;
+    row._parecer = parecer;
+    row._historico = historico;
+
+    updateKpis();
+    applyFilters();
+  }
+
+  function exportCsv() {
+    if (!state.filtered.length) {
+      showFeedback('Não há registos filtrados para exportar.', 'err');
+      return;
+    }
+    const cols = ['_key', '_seq', '_status', 'MODALIDADE', 'NOME_PRODUTOR', 'FAZENDA', 'CULTIVAR', 'UMIDADE_AMOSTRA', 'MP', 'VIG', 'VIAB', 'SE', 'OBS_TZ'];
+    const lines = [
+      cols.join(';'),
+      ...state.filtered.map((r) => cols.map((c) => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(';'))
+    ];
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `laudos_pre_colheita_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Eventos de UI
+  document.querySelectorAll('.nav-pill[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-pill[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+      $('view-pre-colheita').style.display = tab === 'pre-colheita' ? 'grid' : 'none';
+      $('view-pre-lote').style.display = tab === 'pre-lote' ? 'grid' : 'none';
+      $('view-lotes').style.display = tab === 'lotes' ? 'grid' : 'none';
+    });
+  });
+
+  document.querySelectorAll('.decision-btn[data-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => setDecisionChoice(btn.dataset.choice));
+  });
+
+  $('btn-salvar-decisao')?.addEventListener('click', saveDecision);
+  $('btn-pc-reload')?.addEventListener('click', () => fetchLaudosFromSupabase().catch((e) => showFeedback(`Erro ao ligar ao Supabase: ${e.message}`, 'err')));
+  $('btn-pc-export-excel')?.addEventListener('click', exportCsv);
+  $('btn-pc-clear-filters')?.addEventListener('click', () => {
+    ['pc-flt-modalidade', 'pc-flt-produtor', 'pc-flt-fazenda', 'pc-flt-cultivar', 'pc-flt-categoria', 'pc-flt-status'].forEach((id) => {
+      if ($(id)) $(id).value = '';
+    });
+    applyFilters();
+  });
+
+  ['pc-flt-modalidade', 'pc-flt-produtor', 'pc-flt-fazenda', 'pc-flt-cultivar', 'pc-flt-categoria', 'pc-flt-status'].forEach((id) => {
+    $(id)?.addEventListener('input', applyFilters);
+    $(id)?.addEventListener('change', applyFilters);
+  });
+
+  $('btn-toggle-laudo')?.addEventListener('click', () => {
+    const card = $('laudo-card');
+    const min = card.classList.toggle('is-minimized');
+    $('btn-toggle-laudo-icon').textContent = min ? '+' : '−';
+    $('btn-toggle-laudo-text').textContent = min ? 'Maximizar' : 'Minimizar';
+  });
+
+  $('btn-toggle-decision')?.addEventListener('click', () => {
+    const card = $('decision-card');
+    const min = card.classList.toggle('is-minimized');
+    $('btn-toggle-decision-icon').textContent = min ? '+' : '−';
+    $('btn-toggle-decision-text').textContent = min ? 'Maximizar' : 'Minimizar';
+  });
+
+  document.addEventListener('click', (e) => {
+    const actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      const key = actBtn.dataset.key;
+      if (actBtn.dataset.act === 'decisao') selectRow(key, true);
+      if (actBtn.dataset.act === 'detalhes') openDetailModal(key);
+      return;
+    }
+    const tr = e.target.closest('tbody tr[data-key]');
+    if (tr) selectRow(tr.dataset.key, false);
+  });
+
+  $('btn-close-modal')?.addEventListener('click', () => $('detail-modal').classList.remove('open'));
+  $('detail-modal')?.addEventListener('click', (e) => {
+    if (e.target === $('detail-modal')) $('detail-modal').classList.remove('open');
+  });
+
+  // Arranque inicial
+  fetchLaudosFromSupabase().catch((err) => {
+    if ($('pc-sync-status')) {
+      $('pc-sync-status').textContent = `Falha na ligação ao Supabase: ${err.message}`;
+    }
+    showFeedback(`Não foi possível ligar ao Supabase (${err.message}). Verifique a rede e as políticas RLS da tabela LAUDOS.`, 'err');
+  });
 })();
 </script>
 </body>
