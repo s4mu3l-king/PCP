@@ -96,7 +96,7 @@
   .nav-pill:hover{background:rgba(255,255,255,.14)}
   .nav-pill.active{background:#fff;color:var(--primary-dark)}
 
-  .wrap{max-width:100%;margin:0 auto;padding:12px 14px 36px;display:grid;gap:10px}
+  .wrap{max-width:100%;margin:0 auto;padding:12px 14px 36px;display:grid;gap:12px}
   .card{
     background:var(--card);border:1px solid var(--border);border-radius:10px;
     padding:12px 14px;box-shadow:0 2px 6px rgba(15,66,36,.03);
@@ -109,10 +109,10 @@
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .between{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 
-  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .kpi{
     background:var(--card);border:1px solid var(--border);border-top:3px solid var(--primary);
-    border-radius:9px;padding:9px 12px;
+    border-radius:9px;padding:10px 12px;
   }
   .kpi span{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted)}
   .kpi b{display:block;font-size:20px;font-weight:800;color:var(--primary-dark);margin-top:2px}
@@ -122,7 +122,7 @@
     background:#f4f7f8;
     border:1px solid var(--border);
     border-radius:9px;
-    padding:8px 12px;
+    padding:10px 12px;
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -145,9 +145,9 @@
     white-space:nowrap;
   }
 
-  .grid-responsive{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .grid-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:3px}
+  .grid-responsive{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .grid-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
   input,select,textarea{
     width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:7px;
     background:var(--input);color:var(--fg);font:inherit;font-size:13px;outline:none;
@@ -179,7 +179,7 @@
 
   .laudo-card{
     display:grid;
-    gap:10px;
+    gap:12px;
     transition:gap .18s ease;
   }
   .laudo-card.is-minimized{gap:0}
@@ -187,7 +187,7 @@
     display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   }
   .laudo-card__body{
-    display:grid;gap:10px;
+    display:grid;gap:12px;
     transition:opacity .18s ease;
   }
   .laudo-card.is-minimized .laudo-card__body{display:none}
@@ -196,9 +196,9 @@
     background:#f4f9f6;
     border:1px solid #c5ddcf;
     border-radius:9px;
-    padding:10px 12px;
+    padding:12px;
     display:grid;
-    gap:8px;
+    gap:10px;
   }
   .highlight-results__title{
     font-size:12px;
@@ -209,15 +209,15 @@
   }
   .highlight-grid{
     display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:8px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
   }
   .hl-metric{
     background:#ffffff;
     border:1px solid #d2e3d9;
     border-radius:7px;
-    padding:6px 10px;
-    height:48px;
+    padding:8px 12px;
+    min-height:52px;
     display:flex;
     flex-direction:column;
     justify-content:center;
@@ -235,7 +235,7 @@
     font-size:15px;
     font-weight:800;
     color:var(--primary-dark);
-    margin-top:1px;
+    margin-top:2px;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
@@ -244,8 +244,8 @@
     background:#ffffff;
     border:1px solid #d2e3d9;
     border-radius:7px;
-    padding:6px 10px;
-    min-height:36px;
+    padding:8px 12px;
+    min-height:42px;
   }
   .hl-obs span{
     display:block;
@@ -271,7 +271,7 @@
   .details-accordion summary{
     list-style:none;
     cursor:pointer;
-    padding:8px 12px;
+    padding:10px 12px;
     font-size:12px;
     font-weight:700;
     color:var(--primary-dark);
@@ -279,21 +279,28 @@
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
+    gap:10px;
     user-select:none;
   }
   .details-accordion summary::-webkit-details-marker{display:none}
   .detail-groups{
-    padding:10px 12px;
+    padding:12px;
     display:grid;
     grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:8px;
+    gap:10px;
   }
   .detail-group-card{
     background:#ffffff;
     border:1px solid var(--border);
-    border-radius:7px;
-    padding:7px 9px;
+    border-radius:8px;
+    padding:10px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .detail-group-card--highlight{
+    background:#f4f9f6;
+    border:1.5px solid var(--primary);
   }
   .detail-group-card__title{
     font-size:10.5px;
@@ -301,27 +308,39 @@
     text-transform:uppercase;
     letter-spacing:.04em;
     color:var(--primary);
-    margin-bottom:5px;
+    margin:0;
+  }
+  .detail-group-card--highlight .detail-group-card__title{
+    color:var(--primary-dark);
   }
   .detail-mini-grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:5px;
+    gap:6px;
+    flex:1;
   }
   .detail-cell{
     background:#f7f9fa;
     border:1px solid #e3eaee;
     border-radius:6px;
-    padding:4px 6px;
-    height:38px;
+    padding:5px 8px;
+    min-height:42px;
     display:flex;
     flex-direction:column;
     justify-content:center;
     text-align:center;
   }
+  .detail-cell--span2{
+    grid-column:1 / -1;
+  }
   .detail-cell.detail-cell--sum{
     background:#eaf4ee;
     border-color:#b7d6c3;
+  }
+  .detail-cell.detail-cell--featured{
+    background:#ffffff;
+    border:1px solid #9dc6ae;
+    min-height:56px;
   }
   .detail-cell small{
     display:block;
@@ -329,15 +348,26 @@
     font-weight:700;
     color:var(--muted);
   }
+  .detail-cell.detail-cell--featured small{
+    font-size:10.5px;
+    font-weight:800;
+    color:var(--primary);
+  }
   .detail-cell b{
     display:block;
-    font-size:12px;
+    font-size:12.5px;
     font-weight:700;
     color:var(--fg);
+    margin-top:1px;
   }
   .detail-cell.detail-cell--sum b{
     color:var(--primary-dark);
     font-weight:800;
+  }
+  .detail-cell.detail-cell--featured b{
+    font-size:16px;
+    font-weight:800;
+    color:var(--primary-dark);
   }
 
   .decision-card{
@@ -557,7 +587,7 @@
   </section>
 
   <!-- VISÃO 1: PRÉ-COLHEITA -->
-  <section id="view-pre-colheita" style="display:grid;gap:10px">
+  <section id="view-pre-colheita" style="display:grid;gap:12px">
     <div class="source-banner">
       <div class="row">
         <span id="pc-sync-status" class="muted">Carregando registros...</span>
@@ -611,9 +641,9 @@
           </div>
         </div>
 
-        <!-- RESULTADOS EM DESTAQUE -->
-        <div class="highlight-results" aria-label="Resultados em Destaque">
-          <span class="highlight-results__title">Resultados em Destaque</span>
+        <!-- RESULTADOS -->
+        <div class="highlight-results" aria-label="Resultados">
+          <span class="highlight-results__title">Resultados</span>
 
           <div class="highlight-grid">
             <div class="hl-metric">
@@ -623,14 +653,6 @@
             <div class="hl-metric">
               <span>MP</span>
               <strong id="hl-mp">—</strong>
-            </div>
-            <div class="hl-metric">
-              <span>VIG</span>
-              <strong id="hl-vig">—</strong>
-            </div>
-            <div class="hl-metric">
-              <span>VIAB</span>
-              <strong id="hl-viab">—</strong>
             </div>
             <div class="hl-metric">
               <span>SE</span>
@@ -644,19 +666,33 @@
           </div>
         </div>
 
-        <!-- DEMAIS RESULTADOS COMO DETALHE -->
+        <!-- DETALHAMENTO ANALÍTICO -->
         <details class="details-accordion" id="ro-pc-details-accordion" open>
           <summary>
-            <span>Detalhamento Analítico (DM · DU · DP · SE · SA · VC · VC1+VC2)</span>
+            <span>Detalhamento Analítico (VIG · VIAB · DM · DU · DP · SE · SA · VC · VC1+VC2)</span>
             <span class="muted">Expandir / Recolher</span>
           </summary>
           <div class="detail-groups">
+            <div class="detail-group-card detail-group-card--highlight">
+              <div class="detail-group-card__title">Vigor &amp; Viabilidade</div>
+              <div class="detail-mini-grid">
+                <div class="detail-cell detail-cell--featured">
+                  <small>VIG</small>
+                  <b id="hl-vig">—</b>
+                </div>
+                <div class="detail-cell detail-cell--featured">
+                  <small>VIAB</small>
+                  <b id="hl-viab">—</b>
+                </div>
+              </div>
+            </div>
+
             <div class="detail-group-card">
               <div class="detail-group-card__title">Dano Mecânico (DM)</div>
               <div class="detail-mini-grid">
                 <div class="detail-cell"><small>DM45</small><b id="dt-dm45">—</b></div>
                 <div class="detail-cell"><small>DM68</small><b id="dt-dm68">—</b></div>
-                <div class="detail-cell"><small>DM18</small><b id="dt-dm18">—</b></div>
+                <div class="detail-cell detail-cell--span2"><small>DM18</small><b id="dt-dm18">—</b></div>
               </div>
             </div>
 
@@ -665,7 +701,7 @@
               <div class="detail-mini-grid">
                 <div class="detail-cell"><small>DU45</small><b id="dt-du45">—</b></div>
                 <div class="detail-cell"><small>DU68</small><b id="dt-du68">—</b></div>
-                <div class="detail-cell"><small>DU18</small><b id="dt-du18">—</b></div>
+                <div class="detail-cell detail-cell--span2"><small>DU18</small><b id="dt-du18">—</b></div>
               </div>
             </div>
 
@@ -674,7 +710,7 @@
               <div class="detail-mini-grid">
                 <div class="detail-cell"><small>DP45</small><b id="dt-dp45">—</b></div>
                 <div class="detail-cell"><small>DP68</small><b id="dt-dp68">—</b></div>
-                <div class="detail-cell"><small>DP18</small><b id="dt-dp18">—</b></div>
+                <div class="detail-cell detail-cell--span2"><small>DP18</small><b id="dt-dp18">—</b></div>
               </div>
             </div>
 
@@ -683,7 +719,7 @@
               <div class="detail-mini-grid">
                 <div class="detail-cell"><small>SE45</small><b id="dt-se45">—</b></div>
                 <div class="detail-cell"><small>SE68</small><b id="dt-se68">—</b></div>
-                <div class="detail-cell"><small>SE18</small><b id="dt-se18">—</b></div>
+                <div class="detail-cell detail-cell--span2"><small>SE18</small><b id="dt-se18">—</b></div>
               </div>
             </div>
 
@@ -692,18 +728,18 @@
               <div class="detail-mini-grid">
                 <div class="detail-cell"><small>SA45</small><b id="dt-sa45">—</b></div>
                 <div class="detail-cell"><small>SA68</small><b id="dt-sa68">—</b></div>
-                <div class="detail-cell"><small>SA18</small><b id="dt-sa18">—</b></div>
+                <div class="detail-cell detail-cell--span2"><small>SA18</small><b id="dt-sa18">—</b></div>
               </div>
             </div>
 
-            <div class="detail-group-card">
+            <div class="detail-group-card" style="grid-column:span 2">
               <div class="detail-group-card__title">Vigor / Classes (VC &amp; VC1+VC2)</div>
-              <div class="detail-mini-grid">
+              <div class="detail-mini-grid" style="grid-template-columns:repeat(5,minmax(0,1fr))">
                 <div class="detail-cell"><small>VC1</small><b id="dt-vc1">—</b></div>
                 <div class="detail-cell"><small>VC2</small><b id="dt-vc2">—</b></div>
                 <div class="detail-cell"><small>VC3</small><b id="dt-vc3">—</b></div>
                 <div class="detail-cell"><small>VC3R</small><b id="dt-vc3r">—</b></div>
-                <div class="detail-cell detail-cell--sum" style="grid-column:1 / -1"><small>VC1+VC2</small><b id="dt-vc1_vc2">—</b></div>
+                <div class="detail-cell detail-cell--sum"><small>VC1+VC2</small><b id="dt-vc1_vc2">—</b></div>
               </div>
             </div>
           </div>
@@ -759,7 +795,7 @@
     </div>
 
     <!-- Pesquisa e Tabela Dinâmica de Pré-Colheita -->
-    <div id="registros-pre-colheita-card" class="card" style="display:grid;gap:10px">
+    <div id="registros-pre-colheita-card" class="card" style="display:grid;gap:12px">
       <div class="between">
         <h2 class="card-title">Registros de Pré-Colheita</h2>
         <span id="pc-last-data-status" class="muted"></span>
@@ -828,7 +864,7 @@
   </section>
 
   <!-- VISÃO 2: PRÉ-LOTE -->
-  <section id="view-pre-lote" class="card" style="display:none;gap:10px">
+  <section id="view-pre-lote" class="card" style="display:none;gap:12px">
     <div class="between">
       <h2 class="card-title">Pré-Lote</h2>
       <span id="pl-ro-count" class="count-badge">0 registros</span>
@@ -862,7 +898,7 @@
   </section>
 
   <!-- VISÃO 3: LOTES -->
-  <section id="view-lotes" class="card" style="display:none;gap:10px">
+  <section id="view-lotes" class="card" style="display:none;gap:12px">
     <div class="between">
       <h2 class="card-title">Lotes</h2>
       <span id="lt-ro-count" class="count-badge">0 registros</span>
@@ -920,1052 +956,7 @@
   const DECISIONS_STORAGE_KEY = 'pcp_precolheita_supabase_decisoes_v1';
 
   const nowIso = () => new Date().toISOString();
-  const fmtDateTime = iso => iso ? new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '—';
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-
-  function normalizeKey(str){
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '');
-  }
-
-  function compactKey(str){
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '');
-  }
-
-  function isEmptyOnly(v){
-    if (v === null || v === undefined) return true;
-    const str = String(v).trim();
-    return !str || str === '-' || str === '—';
-  }
-
-  function isZeroOrEmpty(v){
-    if (isEmptyOnly(v)) return true;
-    const str = String(v).trim();
-    const num = Number(str.replace(/\s+/g, '').replace(',', '.'));
-    if (Number.isFinite(num) && num === 0) return true;
-    return false;
-  }
-
-  function parseNumericValue(v){
-    if (v === null || v === undefined || v === '') return NaN;
-    if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
-    const normalized = String(v).trim().replace(/\s+/g, '').replace(',', '.');
-    const num = Number(normalized);
-    return Number.isFinite(num) ? num : NaN;
-  }
-
-  function computeVc1PlusVc2(vc1Val, vc2Val){
-    const n1 = parseNumericValue(vc1Val);
-    const n2 = parseNumericValue(vc2Val);
-    if (!Number.isFinite(n1) && !Number.isFinite(n2)) return '';
-    const sum = (Number.isFinite(n1) ? n1 : 0) + (Number.isFinite(n2) ? n2 : 0);
-    if (sum === 0) return '';
-    return Number.isInteger(sum) ? String(sum) : String(Number(sum.toFixed(2))).replace('.', ',');
-  }
-
-  function buildKeyIndex(row){
-    const exactTrimmed = {};
-    const byNorm = {};
-    const byCompact = {};
-    if (!row || typeof row !== 'object') return { exactTrimmed, byNorm, byCompact };
-
-    for (const k of Object.keys(row)) {
-      const val = row[k];
-      const trimmed = k.trim();
-      const norm = normalizeKey(k);
-      const comp = compactKey(k);
-
-      if (!(trimmed in exactTrimmed)) exactTrimmed[trimmed] = val;
-      if (!(norm in byNorm)) byNorm[norm] = val;
-      if (!(comp in byCompact)) byCompact[comp] = val;
-    }
-    return { exactTrimmed, byNorm, byCompact };
-  }
-
-  function getValueFromIndex(idx, name){
-    const trimmed = String(name || '').trim();
-    if (trimmed in idx.exactTrimmed) return idx.exactTrimmed[trimmed];
-    const norm = normalizeKey(trimmed);
-    if (norm in idx.byNorm) return idx.byNorm[norm];
-    const comp = compactKey(trimmed);
-    if (comp in idx.byCompact) return idx.byCompact[comp];
-    return undefined;
-  }
-
-  function resolveActualColumnName(row, candidates){
-    if (!row || typeof row !== 'object') return null;
-    const keys = Object.keys(row);
-    for (const cand of candidates) {
-      const exact = keys.find(k => k.trim() === cand.trim());
-      if (exact) return exact;
-    }
-    for (const cand of candidates) {
-      const normCand = normalizeKey(cand);
-      const matched = keys.find(k => normalizeKey(k) === normCand);
-      if (matched) return matched;
-    }
-    return null;
-  }
-
-  function pickField(row, candidates, allowZeroAsText = false){
-    if (!row || typeof row !== 'object') return '';
-    const idx = buildKeyIndex(row);
-    const isEmptyFn = allowZeroAsText ? isEmptyOnly : isZeroOrEmpty;
-    for (const name of candidates) {
-      const val = getValueFromIndex(idx, name);
-      if (val !== undefined && !isEmptyFn(val)) {
-        return String(val).trim();
-      }
-    }
-    return '';
-  }
-
-  function pickRawValue(row, candidates){
-    if (!row || typeof row !== 'object') return undefined;
-    const idx = buildKeyIndex(row);
-    for (const name of candidates) {
-      const val = getValueFromIndex(idx, name);
-      if (val !== null && val !== undefined && String(val).trim() !== '') {
-        return val;
-      }
-    }
-    return undefined;
-  }
-
-  function resolveLaudoStatus(statusRaw, ckRaw){
-    const direct = String(statusRaw || ckRaw || '').trim();
-    if (direct === 'Aprovado') return 'Aprovado';
-    if (direct === 'Reprovado') return 'Reprovado';
-    if (direct === 'Decisão Comitê de Qualidade' || direct === 'Decisao Comite de Qualidade') {
-      return 'Decisão Comitê de Qualidade';
-    }
-    return 'Aguardando Análise';
-  }
-
-  function loadSavedDecisions(){
-    try {
-      return JSON.parse(localStorage.getItem(DECISIONS_STORAGE_KEY)) || {};
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function saveDecisionsMap(map){
-    localStorage.setItem(DECISIONS_STORAGE_KEY, JSON.stringify(map));
-  }
-
-  function normalizeSupabaseRow(row, index, savedDecisions){
-    const dbId = row[SUPABASE_CONFIG.pkColumn] ?? pickField(row, ['id', 'uuid', 'codigo', 'a', 'col_a'], true);
-    const refLabel = pickField(row, ['codigo', 'laudo', 'numero', 'a', 'col_a'], true) || String(dbId || (index + 1));
-
-    const seqRaw = pickRawValue(row, ['SEQ_AMOSTRA', 'seq_amostra', 'seqamostra', 'sequencia_amostra', 'amostra_seq']);
-    const seqNum = parseNumericValue(seqRaw);
-
-    const modalidade = pickField(row, [
-      'Modalidade', 'modalidade', 'tipo_remessa', 'tipo remessa', 'tiporemessa',
-      'procedencia', 'procedência', 'tipo_modalidade', 'desc_modalidade', 'c', 'col_c'
-    ], true);
-
-    const produtor = pickField(row, [
-      'Nome do Produtor', 'nome_produtor', 'nome do produtor', 'produtor',
-      'nome_do_produtor', 'produtor_nome', 'nm_produtor', 'produtor_1', 'nomeprodutor', 'cm', 'col_cm'
-    ], true);
-
-    const fazenda = pickField(row, [
-      'Fazenda', 'fazenda', 'nome_fazenda', 'desc_fazenda',
-      'fazenda_nome', 'nm_fazenda', 'fazenda_1', 'nomefazenda', 'cn', 'col_cn'
-    ], true);
-
-    const cultivar = pickField(row, [
-      'Cultivar', 'cultivar', 'nome_cultivar', 'desc_cultivar',
-      'variedade', 'cultivar_nome', 'cultivar_1', 'nomecultivar', 'co', 'col_co'
-    ], true);
-
-    const categoria = pickField(row, [
-      'Categoria a Produzir', 'categoria_a_produzir', 'categoria a produzir', 'categoria_produzir',
-      'categoria', 'categoria_nome', 'tp_categoria', 'categoria_1', 'categoriaproduzir', 'cp', 'col_cp'
-    ], true);
-
-    const campo = pickField(row, [
-      'Campo', 'campo', 'id_campo', 'cod_campo', 'num_campo',
-      'nro_campo', 'cd_campo', 'campo_semente', 'campo_1', 'n_campo', 'cq', 'col_cq'
-    ], true);
-
-    const statusRaw  = pickField(row, ['Status', 'status', 'decisao_qualidade', 'decisão'], true);
-    const dataStatusDb = pickField(row, ['Data Status', 'data status', 'data_status', 'datastatus'], true);
-    const ckRaw      = pickField(row, ['CK', 'ck', 'col_ck'], true);
-    const parecerDb  = pickField(row, ['Parecer Técnico', 'parecer_tecnico', 'parecer'], true);
-
-    const destaque = {
-      umidadeAmostra: pickField(row, ['UMIDADE_AMOSTRA', 'umidade_amostra', 'umidade']),
-      mp:             pickField(row, ['MP', 'mp']),
-      vig:            pickField(row, ['VIG', 'vig']),
-      viab:           pickField(row, ['VIAB', 'viab']),
-      se:             pickField(row, ['SE', 'se']),
-      obsTz:          pickField(row, ['OBS_TZ', 'obs_tz', 'obstz'], true)
-    };
-
-    const vc1 = pickField(row, ['VC1', 'vc1']);
-    const vc2 = pickField(row, ['VC2', 'vc2']);
-    const vc1PlusVc2 = pickField(row, ['VC1+VC2', 'vc1_vc2', 'vc1+vc2']) || computeVc1PlusVc2(vc1, vc2);
-
-    const detalhes = {
-      dm45: pickField(row, ['DM45', 'dm45']),
-      dm68: pickField(row, ['DM68', 'dm68']),
-      dm18: pickField(row, ['DM18', 'dm18']),
-      du45: pickField(row, ['DU45', 'du45']),
-      du68: pickField(row, ['DU68', 'du68']),
-      du18: pickField(row, ['DU18', 'du18']),
-      dp45: pickField(row, ['DP45', 'dp45']),
-      dp68: pickField(row, ['DP68', 'dp68']),
-      dp18: pickField(row, ['DP18', 'dp18']),
-      se45: pickField(row, ['SE45', 'se45']),
-      se68: pickField(row, ['SE68', 'se68']),
-      se18: pickField(row, ['SE18', 'se18']),
-      sa45: pickField(row, ['SA45', 'sa45']),
-      sa68: pickField(row, ['SA68', 'sa68']),
-      sa18: pickField(row, ['SA18', 'sa18']),
-      vc1,
-      vc2,
-      vc3:  pickField(row, ['VC3', 'vc3']),
-      vc3r: pickField(row, ['VC3R', 'vc3r']),
-      vc1_vc2: vc1PlusVc2
-    };
-
-    const baseStatus = resolveLaudoStatus(statusRaw, ckRaw);
-    const hasValidDbId = dbId !== undefined && dbId !== null && String(dbId).trim() !== '';
-    const recordKey = hasValidDbId
-      ? String(dbId).trim()
-      : (Number.isFinite(seqNum) && seqNum > 0 ? `seq_${seqNum}` : `row_${index + 1}`);
-    const override = savedDecisions[recordKey];
-
-    return {
-      recordKey,
-      dbId: hasValidDbId ? dbId : null,
-      rowNumber: index + 1,
-      refLabel,
-      rawRow: row,
-      seqAmostra: Number.isFinite(seqNum) ? seqNum : 0,
-      seqAmostraLabel: Number.isFinite(seqNum) && seqNum > 0 ? String(seqNum) : '',
-      modalidade,
-      produtor,
-      fazenda,
-      cultivar,
-      categoria,
-      campo,
-      destaque,
-      detalhes,
-      status: override && override.status ? override.status : baseStatus,
-      dataStatus: override && override.dataStatus ? override.dataStatus : dataStatusDb,
-      parecer: override && typeof override.parecer === 'string' ? override.parecer : parecerDb,
-      historico: override && Array.isArray(override.historico) ? override.historico : []
-    };
-  }
-
-  function hasValidPositiveData(item){
-    if (!Number.isFinite(item.seqAmostra) || item.seqAmostra <= 0) return false;
-    const hl = item.destaque || {};
-    const dt = item.detalhes || {};
-    return [
-      item.modalidade, item.produtor, item.fazenda, item.cultivar, item.categoria, item.campo,
-      hl.umidadeAmostra, hl.mp, hl.vig, hl.viab, hl.se, hl.obsTz,
-      dt.dm45, dt.dm68, dt.dm18, dt.du45, dt.du68, dt.du18,
-      dt.dp45, dt.dp68, dt.dp18, dt.se45, dt.se68, dt.se18,
-      dt.sa45, dt.sa68, dt.sa18, dt.vc1, dt.vc2, dt.vc3, dt.vc3r, dt.vc1_vc2
-    ].some(v => !isZeroOrEmpty(v));
-  }
-
-  const SupabaseLaudosService = {
-    activeTable: SUPABASE_CONFIG.table,
-    activeSeqColumn: SUPABASE_CONFIG.seqColumn,
-
-    headers(){
-      return {
-        'apikey': SUPABASE_CONFIG.anonKey,
-        'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
-      };
-    },
-
-    buildEndpoint(tableName, seqColumn){
-      const base = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(tableName)}`;
-      const filter = `${encodeURIComponent(seqColumn)}=gt.0`;
-      return `${base}?select=*&${filter}`;
-    },
-
-    async queryTable(tableName, seqColumn){
-      return fetch(this.buildEndpoint(tableName, seqColumn), {
-        method: 'GET',
-        headers: this.headers(),
-        cache: 'no-store'
-      });
-    },
-
-    async fetchLaudos(savedDecisions){
-      let res = await this.queryTable(SUPABASE_CONFIG.table, SUPABASE_CONFIG.seqColumn);
-      this.activeTable = SUPABASE_CONFIG.table;
-      this.activeSeqColumn = SUPABASE_CONFIG.seqColumn;
-
-      if (!res.ok && res.status === 404 && SUPABASE_CONFIG.table !== 'laudos') {
-        const retryLowerTable = await this.queryTable('laudos', SUPABASE_CONFIG.seqColumn);
-        if (retryLowerTable.ok) {
-          res = retryLowerTable;
-          this.activeTable = 'laudos';
-        }
-      }
-
-      if (!res.ok && res.status === 400) {
-        const retryLowerCol = await this.queryTable(this.activeTable, 'seq_amostra');
-        if (retryLowerCol.ok) {
-          res = retryLowerCol;
-          this.activeSeqColumn = 'seq_amostra';
-        }
-      }
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Supabase HTTP ${res.status}: ${errText || res.statusText}`);
-      }
-
-      const rows = await res.json();
-      if (!Array.isArray(rows)) {
-        throw new Error('Resposta inesperada.');
-      }
-
-      return rows
-        .map((row, idx) => normalizeSupabaseRow(row, idx, savedDecisions))
-        .filter(hasValidPositiveData);
-    },
-
-    async patchRow(endpoint, bodyObj){
-      return fetch(endpoint, {
-        method: 'PATCH',
-        headers: this.headers(),
-        body: JSON.stringify(bodyObj)
-      });
-    },
-
-    async updateDecision(rec, payload){
-      const raw = rec.rawRow || {};
-      const pkCol = resolveActualColumnName(raw, [SUPABASE_CONFIG.pkColumn, 'id', 'ID']) ||
-                    (rec.seqAmostra > 0 ? this.activeSeqColumn : null);
-      const pkVal = (pkCol && raw[pkCol] !== undefined && raw[pkCol] !== null && String(raw[pkCol]).trim() !== '')
-        ? raw[pkCol]
-        : (rec.dbId !== undefined && rec.dbId !== null && String(rec.dbId).trim() !== '' ? rec.dbId : rec.seqAmostra);
-
-      if (!pkCol || pkVal === undefined || pkVal === null || String(pkVal).trim() === '') {
-        return { synced: false, reason: 'Registro sem identificador único (id ou SEQ_AMOSTRA).' };
-      }
-
-      const filter = `${encodeURIComponent(pkCol)}=eq.${encodeURIComponent(String(pkVal))}`;
-      const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(this.activeTable)}?${filter}`;
-
-      const statusCol = resolveActualColumnName(raw, ['Status', 'status', 'decisao_qualidade']);
-      const dataStatusCol = resolveActualColumnName(raw, ['Data Status', 'Data status', 'data_status', 'datastatus']);
-      const parecerCol = resolveActualColumnName(raw, ['Parecer Técnico', 'parecer_tecnico', 'parecer', 'Parecer']);
-
-      const bodyObj = {};
-      if (statusCol) bodyObj[statusCol] = payload.status;
-      else bodyObj.status = payload.status;
-
-      if (dataStatusCol) bodyObj[dataStatusCol] = payload.dataStatus;
-      if (parecerCol) bodyObj[parecerCol] = payload.parecer;
-
-      const res = await this.patchRow(endpoint, bodyObj);
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
-      }
-
-      let updatedRows = [];
-      try {
-        updatedRows = await res.json();
-      } catch (e) {
-        updatedRows = [];
-      }
-
-      if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
-        throw new Error('O Supabase aceitou a requisição, mas 0 linhas foram atualizadas (verifique a política RLS de UPDATE na tabela LAUDOS).');
-      }
-
-      return { synced: true, updatedRow: updatedRows[0] };
-    }
-  };
-
-  let savedDecisions = loadSavedDecisions();
-  let allRecords = [];
-  let isLoaded = false;
-  let activeTab = 'pre-colheita';
-  let selectedRecordKey = null;
-  let lastSavedRecordKey = null;
-  let isLaudoMinimized = false;
-  let isDecisionMinimized = false;
-
-  function showToast(msg, type = 'ok'){
-    const el = document.getElementById('feedback');
-    el.textContent = msg;
-    el.className = 'toast ' + type;
-    el.style.display = 'block';
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 5500);
-  }
-
-  function statusBadge(status){
-    if (status === 'Aprovado') return '<span class="status-badge st-aprovado">✅ Aprovado</span>';
-    if (status === 'Reprovado') return '<span class="status-badge st-reprovado">❌ Reprovado</span>';
-    if (status === 'Decisão Comitê de Qualidade') return '<span class="status-badge st-comite">⚠️ Comitê de Qualidade</span>';
-    return '<span class="status-badge st-aguardando">⏳ Aguardando Análise</span>';
-  }
-
-  function rowClass(status){
-    if (status === 'Aprovado') return 'row-aprovado';
-    if (status === 'Reprovado') return 'row-reprovado';
-    if (status === 'Decisão Comitê de Qualidade') return 'row-comite';
-    return 'row-aguardando';
-  }
-
-  function getFilteredRecords(){
-    const mod = document.getElementById('pc-flt-modalidade').value.trim().toLowerCase();
-    const prod = document.getElementById('pc-flt-produtor').value.trim().toLowerCase();
-    const faz = document.getElementById('pc-flt-fazenda').value.trim().toLowerCase();
-    const cult = document.getElementById('pc-flt-cultivar').value.trim().toLowerCase();
-    const cat = document.getElementById('pc-flt-categoria').value.trim().toLowerCase();
-    const st = document.getElementById('pc-flt-status').value;
-
-    return allRecords.filter(item => {
-      if (!hasValidPositiveData(item)) return false;
-      if (mod && !item.modalidade.toLowerCase().includes(mod)) return false;
-      if (prod && !item.produtor.toLowerCase().includes(prod)) return false;
-      if (faz && !item.fazenda.toLowerCase().includes(faz)) return false;
-      if (cult && !item.cultivar.toLowerCase().includes(cult)) return false;
-      if (cat && !item.categoria.toLowerCase().includes(cat)) return false;
-      if (st && item.status !== st) return false;
-      return true;
-    });
-  }
-
-  function updateKPIs(){
-    const list = getFilteredRecords();
-    const total = list.length;
-    const aprov = list.filter(x => x.status === 'Aprovado').length;
-    const reprov = list.filter(x => x.status === 'Reprovado').length;
-    const comite = list.filter(x => x.status === 'Decisão Comitê de Qualidade').length;
-    const aguardando = list.filter(x => x.status === 'Aguardando Análise').length;
-    const pctAprov = total ? Math.round((aprov / total) * 100) : 0;
-
-    document.getElementById('kpi-total').textContent = total;
-    document.getElementById('kpi-aprovado').textContent = aprov;
-    document.getElementById('kpi-pct-aprovado').textContent = pctAprov + '% aprovados';
-    document.getElementById('kpi-reprovado').textContent = reprov;
-    document.getElementById('kpi-comite-aguardando').textContent = comite + aguardando;
-    document.getElementById('kpi-detalhe-ca').textContent = `Comitê: ${comite} · Aguardando: ${aguardando}`;
-  }
-
-  function setDecisionStatus(choice){
-    document.getElementById('f-status').value = choice;
-    document.querySelectorAll('.decision-btn').forEach(btn => {
-      btn.classList.toggle('is-selected', btn.dataset.choice === choice);
-    });
-    const pill = document.getElementById('decision-current-pill');
-    const temp = document.createElement('div');
-    temp.innerHTML = statusBadge(choice);
-    const nextBadge = temp.firstElementChild;
-    nextBadge.id = 'decision-current-pill';
-    pill.replaceWith(nextBadge);
-  }
-
-  function applySectionToggleState({ minimized, cardId, btnId, iconId, textId }){
-    const card = document.getElementById(cardId);
-    const btn = document.getElementById(btnId);
-    const icon = document.getElementById(iconId);
-    const text = document.getElementById(textId);
-    if (!card || !btn || !icon || !text) return;
-    card.classList.toggle('is-minimized', minimized);
-    btn.setAttribute('aria-expanded', String(!minimized));
-    icon.textContent = minimized ? '+' : '−';
-    text.textContent = minimized ? 'Maximizar' : 'Minimizar';
-  }
-
-  function setLaudoMinimized(minimized){
-    isLaudoMinimized = !!minimized;
-    applySectionToggleState({
-      minimized: isLaudoMinimized,
-      cardId: 'laudo-card',
-      btnId: 'btn-toggle-laudo',
-      iconId: 'btn-toggle-laudo-icon',
-      textId: 'btn-toggle-laudo-text'
-    });
-  }
-
-  function setDecisionMinimized(minimized){
-    isDecisionMinimized = !!minimized;
-    applySectionToggleState({
-      minimized: isDecisionMinimized,
-      cardId: 'decision-card',
-      btnId: 'btn-toggle-decision',
-      iconId: 'btn-toggle-decision-icon',
-      textId: 'btn-toggle-decision-text'
-    });
-  }
-
-  function fillDetailCells(dt){
-    const keys = [
-      'dm45', 'dm68', 'dm18',
-      'du45', 'du68', 'du18',
-      'dp45', 'dp68', 'dp18',
-      'se45', 'se68', 'se18',
-      'sa45', 'sa68', 'sa18',
-      'vc1', 'vc2', 'vc3', 'vc3r', 'vc1_vc2'
-    ];
-    keys.forEach(k => {
-      const el = document.getElementById(`dt-${k}`);
-      if (el) el.textContent = (dt && dt[k]) ? dt[k] : '—';
-    });
-  }
-
-  function renderReadonlySelection(rec){
-    if (!rec) {
-      document.getElementById('pc-selected-tag').textContent = 'Nenhuma amostra selecionada';
-      document.getElementById('ro-pc-modalidade').textContent = '—';
-      document.getElementById('ro-pc-produtor').textContent = '—';
-      document.getElementById('ro-pc-fazenda').textContent = '—';
-      document.getElementById('ro-pc-cultivar').textContent = '—';
-      document.getElementById('ro-pc-categoria').textContent = '—';
-      document.getElementById('ro-pc-campo').textContent = '—';
-
-      document.getElementById('hl-umidade').textContent = '—';
-      document.getElementById('hl-mp').textContent = '—';
-      document.getElementById('hl-vig').textContent = '—';
-      document.getElementById('hl-viab').textContent = '—';
-      document.getElementById('hl-se').textContent = '—';
-      document.getElementById('hl-obs-tz').textContent = '—';
-      fillDetailCells(null);
-
-      document.getElementById('btn-salvar-decisao').disabled = true;
-      document.getElementById('decision-target-hint').textContent = 'Clique em "Decisão" em um registro da tabela para editar.';
-      setDecisionStatus('Aguardando Análise');
-      document.getElementById('f-parecer').value = '';
-      document.getElementById('f-comentario-hist').value = '';
-      return;
-    }
-
-    document.getElementById('pc-selected-tag').textContent = `Amostra: ${rec.seqAmostraLabel || rec.seqAmostra}`;
-    document.getElementById('ro-pc-modalidade').textContent = rec.modalidade || '—';
-    document.getElementById('ro-pc-produtor').textContent = rec.produtor || '—';
-    document.getElementById('ro-pc-fazenda').textContent = rec.fazenda || '—';
-    document.getElementById('ro-pc-cultivar').textContent = rec.cultivar || '—';
-    document.getElementById('ro-pc-categoria').textContent = rec.categoria || '—';
-    document.getElementById('ro-pc-campo').textContent = rec.campo || '—';
-
-    const hl = rec.destaque || {};
-    document.getElementById('hl-umidade').textContent = hl.umidadeAmostra || '—';
-    document.getElementById('hl-mp').textContent = hl.mp || '—';
-    document.getElementById('hl-vig').textContent = hl.vig || '—';
-    document.getElementById('hl-viab').textContent = hl.viab || '—';
-    document.getElementById('hl-se').textContent = hl.se || '—';
-    document.getElementById('hl-obs-tz').textContent = hl.obsTz || '—';
-    fillDetailCells(rec.detalhes);
-
-    setDecisionStatus(rec.status || 'Aguardando Análise');
-    document.getElementById('f-parecer').value = rec.parecer || '';
-    document.getElementById('f-comentario-hist').value = '';
-    document.getElementById('btn-salvar-decisao').disabled = false;
-    document.getElementById('decision-target-hint').textContent = `Amostra: ${rec.seqAmostraLabel || rec.seqAmostra} (Chave: ${rec.recordKey})`;
-  }
-
-  function getActiveRowKeyFromDom(){
-    const activeTr = document.querySelector('#tbody-pre-colheita tr.is-active-row[data-key]');
-    return activeTr ? activeTr.dataset.key : null;
-  }
-
-  function selectRecord(recordKey, expandAndScroll){
-    const keyStr = String(recordKey ?? '');
-    const rec = allRecords.find(r => String(r.recordKey) === keyStr)
-             || allRecords.find(r => String(r.seqAmostra) === keyStr);
-    if (!rec) {
-      console.warn('[Seleção não encontrada]', { recordKey, totalRecords: allRecords.length });
-      return;
-    }
-    selectedRecordKey = String(rec.recordKey);
-    setLaudoMinimized(false);
-    renderReadonlySelection(rec);
-    renderPreColheitaTable();
-
-    if (expandAndScroll) {
-      setDecisionMinimized(false);
-      document.getElementById('decision-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }
-
-  function renderPreColheitaTable(){
-    const tbody = document.getElementById('tbody-pre-colheita');
-    const list = getFilteredRecords();
-    document.getElementById('pc-filtered-count').textContent = `${list.length} registro(s)`;
-
-    if (!isLoaded) {
-      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:14px;color:var(--muted)">Carregando...</td></tr>';
-      return;
-    }
-
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:14px;color:var(--muted)">Nenhum registro com valor maior que zero encontrado.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = list.map(rec => {
-      const isSelected = String(rec.recordKey) === String(selectedRecordKey);
-      const isJustSaved = String(rec.recordKey) === String(lastSavedRecordKey);
-      const trClasses = [
-        rowClass(rec.status),
-        isSelected ? 'is-active-row' : '',
-        isJustSaved ? 'is-just-saved' : ''
-      ].filter(Boolean).join(' ');
-      const hl = rec.destaque || {};
-      return `
-        <tr class="${trClasses}" data-key="${esc(rec.recordKey)}">
-          <td><strong>#${esc(rec.refLabel)}</strong></td>
-          <td>${esc(rec.seqAmostraLabel || '—')}</td>
-          <td>${statusBadge(rec.status)}</td>
-          <td>${esc(rec.dataStatus ? fmtDateTime(rec.dataStatus) : '—')}</td>
-          <td>${esc(rec.modalidade || '—')}</td>
-          <td>${esc(rec.produtor || '—')}</td>
-          <td>${esc(rec.fazenda || '—')}</td>
-          <td>${esc(rec.cultivar || '—')}</td>
-          <td>${esc(rec.categoria || '—')}</td>
-          <td>${esc(rec.campo || '—')}</td>
-          <td class="td-hl">${esc(hl.umidadeAmostra || '—')}</td>
-          <td class="td-hl">${esc(hl.mp || '—')}</td>
-          <td class="td-hl">${esc(hl.vig || '—')}</td>
-          <td class="td-hl">${esc(hl.viab || '—')}</td>
-          <td class="td-hl">${esc(hl.se || '—')}</td>
-          <td class="td-hl td-obs">${esc(hl.obsTz || '—')}</td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="sec row-action-btn" data-act="decide" data-key="${esc(rec.recordKey)}">Decisão</button>
-              <button type="button" class="ghost row-action-btn" data-act="details" data-key="${esc(rec.recordKey)}">Detalhes</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function renderReadonlyTabTable(tbodyId, countBadgeId){
-    const tbody = document.getElementById(tbodyId);
-    const badge = document.getElementById(countBadgeId);
-    const list = allRecords.filter(hasValidPositiveData);
-    badge.textContent = `${list.length} registro(s)`;
-
-    if (!isLoaded) {
-      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:14px;color:var(--muted)">Carregando...</td></tr>';
-      return;
-    }
-
-    if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;padding:14px;color:var(--muted)">Nenhum registro com valor maior que zero encontrado.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = list.map(rec => {
-      const hl = rec.destaque || {};
-      return `
-        <tr class="${rowClass(rec.status)}">
-          <td><strong>#${esc(rec.refLabel)}</strong></td>
-          <td>${esc(rec.seqAmostraLabel || '—')}</td>
-          <td>${statusBadge(rec.status)}</td>
-          <td>${esc(rec.dataStatus ? fmtDateTime(rec.dataStatus) : '—')}</td>
-          <td>${esc(rec.modalidade || '—')}</td>
-          <td>${esc(rec.produtor || '—')}</td>
-          <td>${esc(rec.fazenda || '—')}</td>
-          <td>${esc(rec.cultivar || '—')}</td>
-          <td>${esc(rec.categoria || '—')}</td>
-          <td>${esc(rec.campo || '—')}</td>
-          <td class="td-hl">${esc(hl.umidadeAmostra || '—')}</td>
-          <td class="td-hl">${esc(hl.mp || '—')}</td>
-          <td class="td-hl">${esc(hl.vig || '—')}</td>
-          <td class="td-hl">${esc(hl.viab || '—')}</td>
-          <td class="td-hl">${esc(hl.se || '—')}</td>
-          <td class="td-hl td-obs">${esc(hl.obsTz || '—')}</td>
-          <td>
-            <button type="button" class="ghost row-action-btn" data-act="details" data-key="${esc(rec.recordKey)}">Detalhes</button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function renderAll(){
-    updateKPIs();
-    renderPreColheitaTable();
-    renderReadonlyTabTable('tbody-pre-lote', 'pl-ro-count');
-    renderReadonlyTabTable('tbody-lotes', 'lt-ro-count');
-
-    if (selectedRecordKey) {
-      const current = allRecords.find(r => String(r.recordKey) === String(selectedRecordKey));
-      renderReadonlySelection(current || null);
-    }
-  }
-
-  function openDetailsModal(recordKey){
-    const keyStr = String(recordKey ?? '');
-    const rec = allRecords.find(r => String(r.recordKey) === keyStr)
-             || allRecords.find(r => String(r.seqAmostra) === keyStr);
-    if (!rec) return;
-
-    const hl = rec.destaque || {};
-    const dt = rec.detalhes || {};
-
-    document.getElementById('modal-title').textContent = `Amostra: ${rec.seqAmostraLabel || rec.seqAmostra}`;
-    const histHtml = rec.historico && rec.historico.length
-      ? rec.historico.map(h => `
-          <div class="hist-item">
-            <div class="between">
-              <strong>${esc(h.status)}</strong>
-              <span class="muted">${fmtDateTime(h.at)}</span>
-            </div>
-            <div>${esc(h.comentario || 'Sem comentário registrado.')}</div>
-          </div>
-        `).join('')
-      : '<div class="muted">Nenhum histórico registrado.</div>';
-
-    document.getElementById('modal-body').innerHTML = `
-      <div class="grid-responsive">
-        <div><label>Status</label><div>${statusBadge(rec.status)}</div></div>
-        <div><label>Data Status</label><div class="readonly-box">${esc(rec.dataStatus ? fmtDateTime(rec.dataStatus) : '—')}</div></div>
-        <div><label>Modalidade</label><div class="readonly-box">${esc(rec.modalidade || '—')}</div></div>
-        <div><label>Nome do Produtor</label><div class="readonly-box">${esc(rec.produtor || '—')}</div></div>
-        <div><label>Fazenda</label><div class="readonly-box">${esc(rec.fazenda || '—')}</div></div>
-        <div><label>Cultivar</label><div class="readonly-box">${esc(rec.cultivar || '—')}</div></div>
-        <div><label>Categoria a Produzir</label><div class="readonly-box">${esc(rec.categoria || '—')}</div></div>
-        <div><label>Campo</label><div class="readonly-box">${esc(rec.campo || '—')}</div></div>
-      </div>
-
-      <div class="highlight-results">
-        <span class="highlight-results__title">Resultados em Destaque</span>
-        <div class="highlight-grid">
-          <div class="hl-metric"><span>UMIDADE_AMOSTRA</span><strong>${esc(hl.umidadeAmostra || '—')}</strong></div>
-          <div class="hl-metric"><span>MP</span><strong>${esc(hl.mp || '—')}</strong></div>
-          <div class="hl-metric"><span>VIG</span><strong>${esc(hl.vig || '—')}</strong></div>
-          <div class="hl-metric"><span>VIAB</span><strong>${esc(hl.viab || '—')}</strong></div>
-          <div class="hl-metric"><span>SE</span><strong>${esc(hl.se || '—')}</strong></div>
-        </div>
-        <div class="hl-obs">
-          <span>OBS_TZ</span>
-          <div>${esc(hl.obsTz || '—')}</div>
-        </div>
-      </div>
-
-      <div>
-        <label>Detalhamento Analítico</label>
-        <div class="detail-groups" style="padding:0">
-          <div class="detail-group-card">
-            <div class="detail-group-card__title">Dano Mecânico (DM)</div>
-            <div class="detail-mini-grid">
-              <div class="detail-cell"><small>DM45</small><b>${esc(dt.dm45 || '—')}</b></div>
-              <div class="detail-cell"><small>DM68</small><b>${esc(dt.dm68 || '—')}</b></div>
-              <div class="detail-cell"><small>DM18</small><b>${esc(dt.dm18 || '—')}</b></div>
-            </div>
-          </div>
-          <div class="detail-group-card">
-            <div class="detail-group-card__title">Dano Umidade (DU)</div>
-            <div class="detail-mini-grid">
-              <div class="detail-cell"><small>DU45</small><b>${esc(dt.du45 || '—')}</b></div>
-              <div class="detail-cell"><small>DU68</small><b>${esc(dt.du68 || '—')}</b></div>
-              <div class="detail-cell"><small>DU18</small><b>${esc(dt.du18 || '—')}</b></div>
-            </div>
-          </div>
-          <div class="detail-group-card">
-            <div class="detail-group-card__title">Dano Percevejo (DP)</div>
-            <div class="detail-mini-grid">
-              <div class="detail-cell"><small>DP45</small><b>${esc(dt.dp45 || '—')}</b></div>
-              <div class="detail-cell"><small>DP68</small><b>${esc(dt.dp68 || '—')}</b></div>
-              <div class="detail-cell"><small>DP18</small><b>${esc(dt.dp18 || '—')}</b></div>
-            </div>
-          </div>
-          <div class="detail-group-card">
-            <div class="detail-group-card__title">Semente Esverdeada (SE)</div>
-            <div class="detail-mini-grid">
-              <div class="detail-cell"><small>SE45</small><b>${esc(dt.se45 || '—')}</b></div>
-              <div class="detail-cell"><small>SE68</small><b>${esc(dt.se68 || '—')}</b></div>
-              <div class="detail-cell"><small>SE18</small><b>${esc(dt.se18 || '—')}</b></div>
-            </div>
-          </div>
-          <div class="detail-group-card">
-            <div class="detail-group-card__title">Semente Amassada (SA)</div>
-            <div class="detail-mini-grid">
-              <div class="detail-cell"><small>SA45</small><b>${esc(dt.sa45 || '—')}</b></div>
-              <div class="detail-cell"><small>SA68</small><b>${esc(dt.sa68 || '—')}</b></div>
-              <div class="detail-cell"><small>SA18</small><b>${esc(dt.sa18 || '—')}</b></div>
-            </div>
-          </div>
-          <div class="detail-group-card">
-            <div class="detail-group-card__title">Vigor / Classes (VC &amp; VC1+VC2)</div>
-            <div class="detail-mini-grid">
-              <div class="detail-cell"><small>VC1</small><b>${esc(dt.vc1 || '—')}</b></div>
-              <div class="detail-cell"><small>VC2</small><b>${esc(dt.vc2 || '—')}</b></div>
-              <div class="detail-cell"><small>VC3</small><b>${esc(dt.vc3 || '—')}</b></div>
-              <div class="detail-cell"><small>VC3R</small><b>${esc(dt.vc3r || '—')}</b></div>
-              <div class="detail-cell detail-cell--sum" style="grid-column:1 / -1"><small>VC1+VC2</small><b>${esc(dt.vc1_vc2 || '—')}</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label>Parecer Técnico</label>
-        <div class="readonly-box">${esc(rec.parecer || '—')}</div>
-      </div>
-      <div>
-        <label>Histórico de Decisões</label>
-        <div class="hist-list">${histHtml}</div>
-      </div>
-    `;
-    document.getElementById('detail-modal').classList.add('open');
-  }
-
-  async function loadLaudosFromSupabase(notify){
-    const syncEl = document.getElementById('pc-sync-status');
-    syncEl.textContent = 'Sincronizando...';
-    try {
-      const records = await SupabaseLaudosService.fetchLaudos(savedDecisions);
-      allRecords = records;
-      isLoaded = true;
-      syncEl.textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-      renderAll();
-      if (notify) {
-        showToast(`${records.length} registro(s) carregado(s).`, 'ok');
-      }
-    } catch (err) {
-      console.error('[Erro Supabase LAUDOS]', err);
-      isLoaded = true;
-      allRecords = [];
-      syncEl.textContent = `Erro: ${err.message}`;
-      renderAll();
-      showToast(`Erro ao carregar dados: ${err.message}`, 'err');
-    }
-  }
-
-  function returnToRegistrosPreColheita(savedKey){
-    if (activeTab !== 'pre-colheita') {
-      activeTab = 'pre-colheita';
-      document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === 'pre-colheita'));
-      document.getElementById('view-pre-colheita').style.display = 'grid';
-      document.getElementById('view-pre-lote').style.display = 'none';
-      document.getElementById('view-lotes').style.display = 'none';
-    }
-    lastSavedRecordKey = savedKey;
-    selectedRecordKey = null;
-    renderReadonlySelection(null);
-    renderAll();
-
-    const targetCard = document.getElementById('registros-pre-colheita-card');
-    if (targetCard) {
-      targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    clearTimeout(returnToRegistrosPreColheita._t);
-    returnToRegistrosPreColheita._t = setTimeout(() => {
-      lastSavedRecordKey = null;
-      renderPreColheitaTable();
-    }, 2500);
-  }
-
-  async function handleSaveDecision(){
-    const effectiveKey = selectedRecordKey || getActiveRowKeyFromDom();
-    if (!effectiveKey) {
-      showToast('Selecione um registro na tabela antes de salvar.', 'err');
-      return;
-    }
-    selectedRecordKey = String(effectiveKey);
-    const rec = allRecords.find(r => String(r.recordKey) === selectedRecordKey);
-    if (!rec) {
-      showToast('Registro selecionado não encontrado na lista atual. Clique em Atualizar e tente novamente.', 'err');
-      return;
-    }
-
-    const newStatus = document.getElementById('f-status').value;
-    const dataStatus = nowIso();
-    const parecer = document.getElementById('f-parecer').value.trim();
-    const comentario = document.getElementById('f-comentario-hist').value.trim();
-
-    const entry = {
-      status: newStatus,
-      dataStatus,
-      comentario: comentario || `Status alterado para ${newStatus}.`,
-      at: dataStatus
-    };
-
-    const btnSave = document.getElementById('btn-salvar-decisao');
-    btnSave.disabled = true;
-    btnSave.textContent = 'Salvando no Supabase...';
-
-    const savedKey = rec.recordKey;
-    const amostraLabel = rec.seqAmostraLabel || rec.seqAmostra;
-
-    try {
-      const result = await SupabaseLaudosService.updateDecision(rec, {
-        status: newStatus,
-        dataStatus,
-        parecer
-      });
-
-      rec.status = newStatus;
-      rec.dataStatus = dataStatus;
-      rec.parecer = parecer;
-      rec.historico = [entry, ...(rec.historico || [])];
-
-      if (result.updatedRow && typeof result.updatedRow === 'object') {
-        rec.rawRow = { ...rec.rawRow, ...result.updatedRow };
-      }
-
-      savedDecisions[rec.recordKey] = {
-        status: rec.status,
-        dataStatus: rec.dataStatus,
-        parecer: rec.parecer,
-        historico: rec.historico
-      };
-      saveDecisionsMap(savedDecisions);
-
-      if (result.synced) {
-        showToast(`Status "${newStatus}" e Data Status salvos com sucesso no Supabase para Amostra ${amostraLabel}.`, 'ok');
-      } else {
-        showToast(`Aviso: ${result.reason}`, 'err');
-      }
-      returnToRegistrosPreColheita(savedKey);
-    } catch (err) {
-      console.error('[PATCH Supabase]', err);
-      showToast(`Não foi possível gravar no Supabase: ${err.message}`, 'err');
-    } finally {
-      btnSave.disabled = false;
-      btnSave.textContent = 'Salvar Decisão de Qualidade';
-      document.getElementById('f-comentario-hist').value = '';
-    }
-  }
-
-  function exportFilteredToExcelCsv(){
-    const list = getFilteredRecords();
-    if (!list.length) {
-      showToast('Não há registros exibidos para exportar.', 'err');
-      return;
-    }
-    const headers = [
-      'ID / Ref.', 'SEQ_AMOSTRA', 'Status', 'Data Status', 'Modalidade', 'Nome do Produtor', 'Fazenda',
-      'Cultivar', 'Categoria a Produzir', 'Campo',
-      'UMIDADE_AMOSTRA', 'MP', 'VIG', 'VIAB', 'SE', 'OBS_TZ',
-      'DM45', 'DM68', 'DM18', 'DU45', 'DU68', 'DU18', 'DP45', 'DP68', 'DP18',
-      'SE45', 'SE68', 'SE18', 'SA45', 'SA68', 'SA18', 'VC1', 'VC2', 'VC3', 'VC3R', 'VC1+VC2',
-      'Parecer Técnico'
-    ];
-    const lines = [
-      headers.join(';'),
-      ...list.map(r => {
-        const hl = r.destaque || {};
-        const dt = r.detalhes || {};
-        return [
-          r.refLabel, r.seqAmostraLabel, r.status, r.dataStatus, r.modalidade, r.produtor, r.fazenda,
-          r.cultivar, r.categoria, r.campo,
-          hl.umidadeAmostra, hl.mp, hl.vig, hl.viab, hl.se, hl.obsTz,
-          dt.dm45, dt.dm68, dt.dm18, dt.du45, dt.du68, dt.du18, dt.dp45, dt.dp68, dt.dp18,
-          dt.se45, dt.se68, dt.se18, dt.sa45, dt.sa68, dt.sa18, dt.vc1, dt.vc2, dt.vc3, dt.vc3r, dt.vc1_vc2,
-          r.parecer
-        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';');
-      })
-    ];
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `laudos_qualidade_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  document.querySelectorAll('.nav-pill').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.tab;
-      document.querySelectorAll('.nav-pill').forEach(b => b.classList.toggle('active', b === btn));
-      document.getElementById('view-pre-colheita').style.display = activeTab === 'pre-colheita' ? 'grid' : 'none';
-      document.getElementById('view-pre-lote').style.display = activeTab === 'pre-lote' ? 'grid' : 'none';
-      document.getElementById('view-lotes').style.display = activeTab === 'lotes' ? 'grid' : 'none';
-    });
-  });
-
-  document.querySelectorAll('.decision-btn').forEach(btn => {
-    btn.addEventListener('click', () => setDecisionStatus(btn.dataset.choice));
-  });
-
-  document.getElementById('btn-toggle-laudo').addEventListener('click', () => {
-    setLaudoMinimized(!isLaudoMinimized);
-  });
-
-  document.getElementById('btn-toggle-decision').addEventListener('click', () => {
-    setDecisionMinimized(!isDecisionMinimized);
-  });
-
-  document.getElementById('btn-salvar-decisao').addEventListener('click', handleSaveDecision);
-  document.getElementById('btn-pc-reload').addEventListener('click', () => loadLaudosFromSupabase(true));
-  document.getElementById('btn-pc-export-excel').addEventListener('click', exportFilteredToExcelCsv);
-
-  document.getElementById('btn-pc-clear-filters').addEventListener('click', () => {
-    ['pc-flt-modalidade', 'pc-flt-produtor', 'pc-flt-fazenda', 'pc-flt-cultivar', 'pc-flt-categoria', 'pc-flt-status']
-      .forEach(id => { document.getElementById(id).value = ''; });
-    renderAll();
-  });
-
-  ['pc-flt-modalidade', 'pc-flt-produtor', 'pc-flt-fazenda', 'pc-flt-cultivar', 'pc-flt-categoria', 'pc-flt-status']
-    .forEach(id => {
-      const el = document.getElementById(id);
-      el.addEventListener('input', renderAll);
-      el.addEventListener('change', renderAll);
-    });
-
-  document.getElementById('tbody-pre-colheita').addEventListener('click', e => {
-    const actionBtn = e.target.closest('button[data-act]');
-    if (actionBtn) {
-      const key = actionBtn.dataset.key;
-      if (actionBtn.dataset.act === 'decide') {
-        selectRecord(key, true);
-      } else if (actionBtn.dataset.act === 'details') {
-        openDetailsModal(key);
-      }
-      return;
-    }
-    const row = e.target.closest('tr[data-key]');
-    if (row) {
-      selectRecord(row.dataset.key, false);
-    }
-  });
-
-  ['tbody-pre-lote', 'tbody-lotes'].forEach(tbodyId => {
-    document.getElementById(tbodyId).addEventListener('click', e => {
-      const actionBtn = e.target.closest('button[data-act="details"]');
-      if (actionBtn) {
-        openDetailsModal(actionBtn.dataset.key);
-      }
-    });
-  });
-
-  document.getElementById('btn-close-modal').addEventListener('click', () => {
-    document.getElementById('detail-modal').classList.remove('open');
-  });
-  document.getElementById('detail-modal').addEventListener('click', e => {
-    if (e.target.id === 'detail-modal') {
-      document.getElementById('detail-modal').classList.remove('open');
-    }
-  });
-
-  loadLaudosFromSupabase(false);
+  const fmtDateTime
 })();
 </script>
 </body>
